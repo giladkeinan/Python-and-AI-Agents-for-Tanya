@@ -3,7 +3,11 @@
 (function () {
   "use strict";
 
-  var PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+  /* שני מקורות לפייתון: אם הראשון חסום או לא זמין, מנסים את השני */
+  var PYODIDE_SOURCES = [
+    "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/",
+    "https://cdn.jsdelivr.net/npm/pyodide@0.26.4/"
+  ];
 
   var STAGES = [
     { id: "a", title: "שלב א׳ — צעדים ראשונים", sub: "הסוכן מדבר ומקשיב" },
@@ -226,22 +230,43 @@
     "    return [buf.getvalue(), err.getvalue()]"
   ].join("\n");
 
+  function loadScript(url) {
+    return new Promise(function (resolve, reject) {
+      var s = el("script", { src: url });
+      s.onload = function () { resolve(); };
+      s.onerror = function () { s.remove(); reject(new Error("לא נטען הקובץ " + url)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function tryLoad(i, status) {
+    var base = PYODIDE_SOURCES[i];
+    var ready = window.loadPyodide ? Promise.resolve() : loadScript(base + "pyodide.js");
+    return ready.then(function () {
+      return window.loadPyodide({ indexURL: base });
+    }).catch(function (e) {
+      if (i + 1 < PYODIDE_SOURCES.length) {
+        status("⏳ המקור הראשון לא זמין, מנסה מקור נוסף…");
+        return tryLoad(i + 1, status);
+      }
+      throw e;
+    });
+  }
+
   function loadPyodideOnce(status) {
     if (pyReady) return pyReady;
-    pyReady = new Promise(function (resolve, reject) {
-      status("⏳ טוען את פייתון לדפדפן (בפעם הראשונה זה לוקח כמה שניות)…");
-      var s = el("script", { src: PYODIDE_URL });
-      s.onload = function () {
-        window.loadPyodide().then(function (py) {
-          py.runPython(RUNNER);
-          resolve(py);
-        }, reject);
-      };
-      s.onerror = function () { reject(new Error("load")); };
-      document.head.appendChild(s);
+    status("⏳ טוען את פייתון לדפדפן (בפעם הראשונה זה לוקח כמה שניות)…");
+    pyReady = tryLoad(0, status).then(function (py) {
+      py.runPython(RUNNER);
+      return py;
     });
     pyReady.catch(function () { pyReady = null; });
     return pyReady;
+  }
+
+  function errText(e) {
+    var m = (e && (e.message || e.toString())) || "שגיאה לא ידועה";
+    return String(m).split("\n")[0].slice(0, 200);
   }
 
   var HINTS = {
@@ -324,12 +349,18 @@
           status("⏳ מריץ…");
           var inputs = stdinTa ? stdinTa.value.replace(/\r/g, "").split("\n") : [];
           if (inputs.length && inputs[inputs.length - 1] === "") inputs.pop();
-          var res = py.globals.get("__run")(pre.innerText.replace(/ /g, " "), py.toPy(inputs));
-          var arr = res.toJs();
-          res.destroy();
-          renderOutput(outBox, arr[0], arr[1]);
-        }).catch(function () {
-          status("⚠️ לא הצלחתי לטעון את פייתון לדפדפן (צריך חיבור לאינטרנט). אפשר להעתיק את הקוד ולהריץ במחשב.");
+          try {
+            var res = py.globals.get("__run")(pre.innerText.replace(/\u00a0/g, " "), py.toPy(inputs));
+            var arr = res.toJs();
+            res.destroy();
+            renderOutput(outBox, arr[0], arr[1]);
+          } catch (e) {
+            status("⚠️ פייתון נטען, אבל ההרצה נכשלה: " + errText(e));
+          }
+        }, function (e) {
+          status("⚠️ לא הצלחתי לטעון את פייתון לדפדפן. אפשר להעתיק את הקוד ולהריץ במחשב.");
+          outBox.appendChild(el("span", { "class": "line err", text: "פרטים טכניים: " + errText(e) }));
+          if (window.console) console.error("Pyodide load failed:", e);
         }).then(function () { runBtn.disabled = false; });
       });
       bar.appendChild(runBtn);
