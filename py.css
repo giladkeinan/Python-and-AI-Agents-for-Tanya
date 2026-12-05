@@ -1,0 +1,499 @@
+/* קורס פייתון לסוכני AI — עיצוב משותף לכל הדפים */
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --ink: #1d2433;
+  --muted: #5b6478;
+  --line: #e1e5ee;
+  --accent: #4f46e5;
+  --accent-soft: #eef0ff;
+  --ok: #0f8a5f;
+  --ok-soft: #e6f6ef;
+  --warn: #b45309;
+  --warn-soft: #fff6e5;
+  --code-bg: #1e2230;
+  --code-ink: #e8eaf2;
+  --radius: 12px;
+  --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", "Noto Sans Hebrew", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  direction: rtl;
+}
+
+a { color: var(--accent); }
+
+/* ---------- סרגל עליון ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.topbar .brand span { color: var(--accent); }
+.topbar select {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+  margin-inline-start: auto;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.progress {
+  height: 4px;
+  background: var(--line);
+}
+.progress > div {
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ---------- תוכן ---------- */
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.lesson-head { margin: 12px 0 20px; }
+.lesson-head .kicker {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+h1 { font-size: 30px; line-height: 1.25; margin: 10px 0 6px; }
+h2 {
+  font-size: 22px;
+  margin: 34px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--line);
+}
+h3 { font-size: 18px; margin: 22px 0 8px; }
+.lead { font-size: 18px; color: var(--muted); margin: 0; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 14px 0;
+}
+
+.goals { background: var(--ok-soft); border-color: #bfe6d3; }
+.goals h2 { border: 0; margin: 0 0 6px; padding: 0; font-size: 19px; }
+.goals ul { margin: 0; padding-inline-start: 22px; }
+
+.tip {
+  background: var(--accent-soft);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 14px 0;
+}
+.warn {
+  background: var(--warn-soft);
+  border-inline-start: 4px solid var(--warn);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 14px 0;
+}
+
+/* קוד בתוך שורת טקסט */
+code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  background: #eceef5;
+  padding: 1px 5px;
+  border-radius: 5px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* טבלאות */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; background: var(--card); }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: start; vertical-align: top; }
+th { background: var(--accent-soft); }
+
+/* ---------- בלוק קוד ---------- */
+.code {
+  margin: 14px 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid #2c3243;
+  background: var(--code-bg);
+}
+.code-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  background: #2a2f40;
+  color: #b9bfd3;
+  font-size: 14px;
+}
+.code-bar .label { margin-inline-end: auto; }
+.code-bar button {
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #454c63;
+  background: #363c52;
+  color: #fff;
+  border-radius: 7px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.code-bar button:hover { background: #454c63; }
+.code-bar button.run { background: var(--ok); border-color: var(--ok); }
+.code-bar button.run:hover { background: #0c744f; }
+.code-bar button:disabled { opacity: .6; cursor: wait; }
+
+.code pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  color: var(--code-ink);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.55;
+  tab-size: 4;
+  outline: none;
+}
+.code pre[contenteditable="true"]:focus { box-shadow: inset 0 0 0 2px #6b63ff; }
+.code pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+/* צביעת תחביר */
+.tk-kw { color: #c792ea; }
+/* כל מחרוזת והערה מבודדת, כדי שעברית בתוך הקוד לא "תהפוך" את סדר השורה */
+.tk-str { color: #c3e88d; unicode-bidi: plaintext; }
+.tk-pre { color: #c3e88d; }
+.tk-com { color: #7f8aa8; font-style: italic; unicode-bidi: plaintext; }
+.tk-num { color: #f78c6c; }
+.tk-bi { color: #82aaff; }
+
+.stdin-box {
+  padding: 8px 12px;
+  background: #262b3a;
+  border-top: 1px solid #353b50;
+  color: #b9bfd3;
+  font-size: 14px;
+}
+.stdin-box textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  min-height: 52px;
+  font-family: var(--mono);
+  font-size: 14px;
+  background: #1b1f2b;
+  color: #fff;
+  border: 1px solid #454c63;
+  border-radius: 6px;
+  padding: 6px;
+  text-align: start;
+}
+.stdin-box code { background: #353b50; color: #fff; }
+
+.out {
+  border-top: 1px solid #353b50;
+  background: #11141c;
+  color: #d7f5e3;
+  font-family: var(--mono);
+  font-size: 14.5px;
+  padding: 10px 16px;
+  white-space: pre-wrap;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+.out .title {
+  display: block;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #8e97b3;
+  font-size: 13px;
+  margin-bottom: 4px;
+  direction: rtl;
+  text-align: right;
+}
+.out .err { color: #ff9b9b; }
+.out .in { color: #ffd479; }
+.out .line { display: block; unicode-bidi: plaintext; text-align: start; }
+
+/* ---------- תרגילים ---------- */
+.exercise {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+.exercise h3 { margin-top: 0; }
+.exercise .level {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}
+.level.easy { background: var(--ok-soft); color: var(--ok); }
+.level.mid { background: var(--warn-soft); color: var(--warn); }
+.level.hard { background: #fde8ec; color: #be123c; }
+
+details.solution { margin-top: 10px; }
+details.solution > summary,
+details.teacher > summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 8px;
+  user-select: none;
+}
+details.solution > summary::-webkit-details-marker,
+details.teacher > summary::-webkit-details-marker { display: none; }
+details.solution > summary { background: var(--accent-soft); color: var(--accent); }
+details.solution > summary::before { content: "👁  הצג פתרון"; }
+details.solution[open] > summary::before { content: "🙈  הסתר פתרון"; }
+
+details.teacher {
+  margin: 34px 0 10px;
+  background: #fffaf0;
+  border: 1px dashed #e2b765;
+  border-radius: var(--radius);
+  padding: 10px 16px;
+}
+details.teacher > summary { color: var(--warn); padding-inline-start: 0; }
+details.teacher > summary::before { content: "🧑‍🏫  הערות למורה (לחצו לפתיחה)"; }
+details.teacher[open] > summary::before { content: "🧑‍🏫  הערות למורה"; }
+details.teacher ul { margin: 8px 0 4px; padding-inline-start: 22px; }
+
+/* ---------- ניווט תחתון ---------- */
+.pager {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 36px 0 0;
+}
+.pager a {
+  flex: 1;
+  display: block;
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  color: var(--ink);
+}
+.pager a:hover { border-color: var(--accent); }
+.pager small { display: block; color: var(--muted); }
+.pager .next { text-align: left; }
+.pager .empty { flex: 1; }
+
+footer.site {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 20px 10px 30px;
+}
+
+/* ---------- דף השער ---------- */
+.hero {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 26px 22px;
+  margin-top: 8px;
+}
+.hero h1 { margin-top: 0; }
+.hero p { margin: 6px 0 0; opacity: .95; }
+.hero code { background: rgba(255, 255, 255, .22); color: #fff; }
+
+.stage { margin-top: 26px; }
+.stage-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+.stage-title small { font-weight: 400; color: var(--muted); font-size: 15px; }
+
+.map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.map a {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px 14px 14px;
+  transition: border-color .15s, transform .15s;
+}
+.map a:hover { border-color: var(--accent); transform: translateY(-2px); }
+.map .num {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  margin-inline-end: 6px;
+}
+.map b { font-size: 17px; }
+.map p { margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.map .agent { display: block; margin-top: 8px; font-size: 14px; color: var(--ok); }
+
+/* ---------- חלון tkinter מדומה ---------- */
+.tkwin {
+  direction: ltr;
+  max-width: 440px;
+  margin: 16px auto;
+  border: 1px solid #9aa3b5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(20, 30, 60, .18);
+  background: #f0f0f0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  color: #111;
+}
+.tkwin .tk-title {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  background: #fff;
+  border-bottom: 1px solid #d6d6d6;
+  padding-left: 10px;
+  font-size: 13px;
+}
+.tkwin .tk-title .feather {
+  width: 16px; height: 16px; margin-right: 8px; border-radius: 3px;
+  background: linear-gradient(135deg, #3b82f6, #f59e0b);
+}
+.tkwin .tk-title .name { flex: 1; unicode-bidi: plaintext; }
+.tkwin .tk-title .ctrl { display: flex; }
+.tkwin .tk-title .ctrl span {
+  width: 40px; height: 32px; display: grid; place-items: center; color: #333;
+}
+.tkwin .tk-title .ctrl span:last-child:hover { background: #e81123; color: #fff; }
+.tkwin .tk-body { padding: 14px; }
+.tk-label { margin: 4px 0; unicode-bidi: plaintext; }
+.tk-label.big { font-size: 20px; font-weight: 600; text-align: center; padding: 18px 0; }
+.tk-entry {
+  width: 100%;
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid #7a7a7a;
+  background: #fff;
+  border-radius: 0;
+  direction: rtl;
+}
+.tk-button {
+  font: inherit;
+  padding: 4px 14px;
+  background: #e1e1e1;
+  border: 1px solid #adadad;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.tk-button:hover { background: #e5f1fb; border-color: #0078d7; }
+.tk-row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.tk-row .tk-entry { flex: 1; }
+.tk-text {
+  background: #fff;
+  border: 1px solid #7a7a7a;
+  height: 190px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  direction: rtl;
+  text-align: right;
+  font-size: 14px;
+}
+.tk-text .u { color: #1d4ed8; }
+.tk-text .a { color: #047857; }
+.tk-text .t { color: #92400e; }
+.tk-text div { margin-bottom: 3px; unicode-bidi: plaintext; }
+.tk-status {
+  border-top: 1px solid #c9c9c9;
+  background: #e8e8e8;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: #333;
+  direction: rtl;
+  text-align: right;
+}
+.tk-tabs { display: flex; gap: 2px; border-bottom: 1px solid #adadad; margin-bottom: 8px; direction: rtl; }
+.tk-tabs button {
+  font: inherit; font-size: 13px;
+  border: 1px solid #adadad; border-bottom: 0;
+  background: #e1e1e1; padding: 3px 12px; cursor: pointer;
+  margin-bottom: -1px;
+}
+.tk-tabs button.on { background: #fff; }
+.tk-pane { display: none; direction: rtl; }
+.tk-pane.on { display: block; }
+.tk-list { background: #fff; border: 1px solid #7a7a7a; height: 120px; overflow-y: auto; padding: 2px 0; }
+.tk-list div { padding: 1px 8px; unicode-bidi: plaintext; }
+.tk-list div.sel { background: #0078d7; color: #fff; }
+.tk-check { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+.tk-scale { width: 100%; }
+.mock-caption { text-align: center; color: var(--muted); font-size: 14px; margin-top: -6px; }
+
+/* ---------- טלפון ---------- */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h1 { font-size: 25px; }
+  h2 { font-size: 20px; }
+  main { padding: 14px 12px 30px; }
+  .topbar { padding: 6px 10px; }
+  .topbar .brand .long { display: none; }
+  .card, .exercise { padding: 12px 13px; }
+  .code pre { font-size: 13.5px; padding: 12px; }
+  .out { font-size: 13.5px; padding: 10px 12px; }
+  .pager { flex-direction: column; }
+  .pager .next { text-align: right; }
+  .tkwin { font-size: 13px; }
+}

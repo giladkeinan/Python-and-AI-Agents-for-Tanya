@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 7 · קבצים | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="7">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 7 מתוך 12 · שלב ב׳</span>
+    <h1>קבצים: זיכרון שלא נמחק</h1>
+    <p class="lead">כשהתוכנית נגמרת, כל המשתנים נעלמים. כדי שהסוכן יזכור את המשתמש גם מחר, נשמור את הזיכרון שלו בקובץ.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>לכתוב טקסט לקובץ ולקרוא אותו בחזרה עם <code>open</code> ו־<code>with</code>.</li>
+      <li>להבין את מצבי הפתיחה: <code>"w"</code> (כתיבה מחדש), <code>"a"</code> (הוספה בסוף), <code>"r"</code> (קריאה).</li>
+      <li>לשמור ולטעון מילונים ורשימות בפורמט JSON.</li>
+      <li>לבדוק אם קובץ קיים עם <code>os.path.exists</code>.</li>
+      <li>לבנות סוכן שזוכר את המשתמש בין הרצות, ויומן פעולות של סוכן.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><code>with open("שם_קובץ", "מצב", encoding="utf-8") as f:</code> פותח קובץ, ובסוף הבלוק סוגר אותו לבד.
+    <code>encoding="utf-8"</code> חשוב כדי שעברית תישמר נכון.</p>
+  <div class="table-wrap"><table>
+    <tr><th>מצב</th><th>מה קורה</th><th>שימוש אצל סוכן</th></tr>
+    <tr><td><code>"w"</code></td><td>יוצר קובץ חדש, או <b>מוחק</b> את התוכן הקיים וכותב מחדש</td><td>שמירת הזיכרון העדכני</td></tr>
+    <tr><td><code>"a"</code></td><td>מוסיף לסוף הקובץ</td><td>יומן פעולות (log)</td></tr>
+    <tr><td><code>"r"</code></td><td>קריאה (ברירת המחדל)</td><td>טעינת הוראות מערכת או זיכרון</td></tr>
+  </table></div>
+  <p><b>JSON</b> הוא פורמט טקסט לשמירת מילונים ורשימות. המודול <code>json</code> ממיר ביניהם:
+    <code>json.dump(data, f)</code> שומר, ו־<code>json.load(f)</code> טוען. רוב שירותי ה־AI מדברים ב־JSON.</p>
+  <div class="tip">💾 בדף הזה הקבצים נשמרים בזיכרון של הדפדפן, עד שמרעננים את הדף. במחשב הם נוצרים באמת, באותה תיקייה שבה נמצא קובץ ה־<code>.py</code>.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: הוראות מערכת מקובץ</h3>
+  <p>הוראות המערכת (system prompt) קובעות איך הסוכן מתנהג. נוח לשמור אותן בקובץ נפרד ולשנות בלי לגעת בקוד.</p>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+with open("system_prompt.txt", "w", encoding="utf-8") as f:
+    f.write("אתה עוזרון, סוכן מנומס.\n")
+    f.write("ענה בקצרה ובעברית.\n")
+
+with open("system_prompt.txt", "r", encoding="utf-8") as f:
+    prompt = f.read()
+
+print("הוראות המערכת שנטענו:")
+print(prompt, end="")
+</script>
+<script type="text/plain" class="expect">
+הוראות המערכת שנטענו:
+אתה עוזרון, סוכן מנומס.
+ענה בקצרה ובעברית.
+</script>
+  </div>
+
+  <h3>דוגמה 2: יומן פעולות</h3>
+  <p>מצב <code>"a"</code> מוסיף שורות בסוף. <b>הריצו פעמיים</b> ותראו שהיומן גדל: הפלט הצפוי הוא של ההרצה הראשונה.
+    קריאה בלולאת <code>for</code> עוברת על הקובץ שורה אחרי שורה.</p>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+def log(action):
+    with open("agent_log.txt", "a", encoding="utf-8") as f:
+        f.write(action + "\n")
+
+log("התחלה")
+log("כלי: מחשבון")
+log("כלי: מזג אוויר")
+log("סיום")
+
+number = 1
+with open("agent_log.txt", encoding="utf-8") as f:
+    for line in f:
+        print(number, line.strip())
+        number = number + 1
+</script>
+<script type="text/plain" class="expect">
+1 התחלה
+2 כלי: מחשבון
+3 כלי: מזג אוויר
+4 סיום
+</script>
+  </div>
+
+  <h3>דוגמה 3: זיכרון כ־JSON</h3>
+  <p><code>ensure_ascii=False</code> שומר עברית כפי שהיא, ו־<code>indent=2</code> מסדר את הקובץ יפה לקריאה.</p>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+import json
+
+memory = {
+    "user_name": "דנה",
+    "facts": ["אוהבת חתולים", "לומדת פייתון"],
+    "messages_count": 12,
+}
+
+with open("memory.json", "w", encoding="utf-8") as f:
+    json.dump(memory, f, ensure_ascii=False, indent=2)
+
+with open("memory.json", encoding="utf-8") as f:
+    loaded = json.load(f)
+
+print("שם:", loaded["user_name"])
+print("מספר עובדות:", len(loaded["facts"]))
+for fact in loaded["facts"]:
+    print("-", fact)
+</script>
+<script type="text/plain" class="expect">
+שם: דנה
+מספר עובדות: 2
+- אוהבת חתולים
+- לומדת פייתון
+</script>
+  </div>
+
+  <h3>דוגמה 4: סוכן שזוכר אותך</h3>
+  <p>בהרצה הראשונה הסוכן שואל לשמך. <b>הריצו שוב</b>: הוא יזהה אתכם בלי לשאול, ויספור את הביקורים.</p>
+  <div class="code" data-run data-title="דוגמה 4">
+<script type="text/plain">
+import json
+import os
+
+FILE = "agent_memory.json"
+
+if os.path.exists(FILE):
+    with open(FILE, encoding="utf-8") as f:
+        memory = json.load(f)
+    memory["visits"] = memory["visits"] + 1
+    print(f"סוכן: ברוך שובך, {memory['name']}! זה הביקור ה-{memory['visits']} שלך.")
+else:
+    name = input("סוכן: נעים להכיר! איך קוראים לך? ")
+    memory = {"name": name, "visits": 1}
+    print(f"סוכן: אזכור אותך, {name}.")
+
+with open(FILE, "w", encoding="utf-8") as f:
+    json.dump(memory, f, ensure_ascii=False)
+</script>
+<script type="text/plain" class="stdin">
+דנה
+</script>
+<script type="text/plain" class="expect">
+סוכן: נעים להכיר! איך קוראים לך? דנה
+סוכן: אזכור אותך, דנה.
+</script>
+  </div>
+  <p>כדי שהסוכן "ישכח", מוחקים את הקובץ:</p>
+  <div class="code" data-run data-title="איפוס הזיכרון">
+<script type="text/plain">
+import os
+
+if os.path.exists("agent_memory.json"):
+    os.remove("agent_memory.json")
+    print("הזיכרון נמחק.")
+else:
+    print("אין זיכרון למחוק.")
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: פנקס הערות <span class="level easy">קל</span></h3>
+    <p>שמרו את רשימת ההערות <code>["לקנות חלב", "לשאול על פרויקט", "להתאמן בפייתון"]</code> לקובץ <code>notes.txt</code>, הערה בכל שורה.
+      אחר כך קראו את הקובץ והדפיסו כמה הערות יש בו.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+notes = ["לקנות חלב", "לשאול על פרויקט", "להתאמן בפייתון"]
+
+with open("notes.txt", "w", encoding="utf-8") as f:
+    for note in notes:
+        f.write(note + "\n")
+
+with open("notes.txt", encoding="utf-8") as f:
+    lines = f.readlines()
+
+print("בקובץ יש", len(lines), "הערות:")
+for line in lines:
+    print("*", line.strip())
+</script>
+<script type="text/plain" class="expect">
+בקובץ יש 3 הערות:
+* לקנות חלב
+* לשאול על פרויקט
+* להתאמן בפייתון
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: הגדרות עם ברירת מחדל <span class="level mid">בינוני</span></h3>
+    <p>אם קיים <code>settings.json</code>, טענו ממנו את ההגדרות. אחרת השתמשו בברירת מחדל
+      <code>{"style": "רגיל", "temperature": 0.7}</code> ושמרו אותה לקובץ. הדפיסו את ההגדרות ומאיפה הגיעו.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+import json
+import os
+
+if os.path.exists("settings.json"):
+    with open("settings.json", encoding="utf-8") as f:
+        settings = json.load(f)
+    print("ההגדרות נטענו מהקובץ")
+else:
+    settings = {"style": "רגיל", "temperature": 0.7}
+    with open("settings.json", "w", encoding="utf-8") as f:
+        json.dump(settings, f, ensure_ascii=False)
+    print("נוצרו הגדרות ברירת מחדל")
+
+for key, value in settings.items():
+    print(f"{key}: {value}")
+</script>
+<script type="text/plain" class="expect">
+נוצרו הגדרות ברירת מחדל
+style: רגיל
+temperature: 0.7
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: ניתוח יומן <span class="level mid">בינוני</span></h3>
+    <p>כתבו יומן עם השורות הבאות, ואז קראו אותו וספרו כמה פעמים הופעל כל כלי (שורות שמתחילות ב־<code>כלי: </code>).
+      רמז: <code>line.startswith("כלי: ")</code>, ומילון מונים כמו בשיעור 5.</p>
+    <div class="code" data-run data-title="נקודת התחלה">
+<script type="text/plain">
+lines = ["התחלה", "כלי: מחשבון", "כלי: חיפוש", "כלי: מחשבון", "שגיאה", "כלי: מחשבון", "סיום"]
+</script>
+    </div>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+lines = ["התחלה", "כלי: מחשבון", "כלי: חיפוש", "כלי: מחשבון", "שגיאה", "כלי: מחשבון", "סיום"]
+
+with open("log.txt", "w", encoding="utf-8") as f:
+    for line in lines:
+        f.write(line + "\n")
+
+counts = {}
+with open("log.txt", encoding="utf-8") as f:
+    for line in f:
+        line = line.strip()
+        if line.startswith("כלי: "):
+            tool = line.replace("כלי: ", "")
+            counts[tool] = counts.get(tool, 0) + 1
+
+for tool, n in counts.items():
+    print(f"{tool}: {n} פעמים")
+</script>
+<script type="text/plain" class="expect">
+מחשבון: 3 פעמים
+חיפוש: 1 פעמים
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: שיחה שנשמרת <span class="level hard">אתגר</span></h3>
+    <p>בנו לולאת צ'אט שבה כל הודעה של המשתמש ותשובת הסוכן ("קיבלתי: ...") נשמרות ברשימת מילונים (<code>role</code>/<code>content</code>).
+      כשהמשתמש כותב "ביי", שמרו את הרשימה ל־<code>chat.json</code>. בתחילת התוכנית, אם יש קובץ, טענו אותו והדפיסו כמה הודעות היו בשיחה הקודמת.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+import json
+import os
+
+messages = []
+if os.path.exists("chat.json"):
+    with open("chat.json", encoding="utf-8") as f:
+        messages = json.load(f)
+    print(f"(בשיחה הקודמת היו {len(messages)} הודעות)")
+
+while True:
+    msg = input("אתה: ").strip()
+    if msg == "ביי":
+        break
+    messages.append({"role": "user", "content": msg})
+    reply = "קיבלתי: " + msg
+    messages.append({"role": "assistant", "content": reply})
+    print("סוכן:", reply)
+
+with open("chat.json", "w", encoding="utf-8") as f:
+    json.dump(messages, f, ensure_ascii=False, indent=2)
+print(f"נשמרו {len(messages)} הודעות.")
+</script>
+<script type="text/plain" class="stdin">
+שלום
+מה שלומך?
+ביי
+</script>
+<script type="text/plain" class="expect">
+אתה: שלום
+סוכן: קיבלתי: שלום
+אתה: מה שלומך?
+סוכן: קיבלתי: מה שלומך?
+אתה: ביי
+נשמרו 4 הודעות.
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 60–75 דקות.</li>
+      <li><b>במחשב:</b> כדאי לפתוח את התיקייה בסייר הקבצים ולראות את הקבצים נוצרים. פתחו את <code>memory.json</code> בעורך טקסט: זה טקסט רגיל.</li>
+      <li><b>איפה הקובץ?</b> בעיה נפוצה ב־VS Code היא שהתוכנית רצה מתיקייה אחרת והקובץ "לא נמצא". פתחו ב־VS Code את התיקייה עצמה (File ← Open Folder).</li>
+      <li><b>הסכנה של <code>"w"</code>:</b> הדגימו שפתיחה ב־<code>"w"</code> מוחקת את התוכן הקודם. זו טעות שעולה ביוקר בפרויקטים אמיתיים.</li>
+      <li><b>חיבור לעולם ה־AI:</b> "זיכרון ארוך טווח" של צ'אטבוטים מסחריים הוא בבסיסו בדיוק זה: מידע שנשמר מחוץ למודל ונטען לשיחה כשצריך.</li>
+      <li><b>הרחבה:</b> תלמיד מתקדם יכול ללמוד <code>try</code>/<code>except FileNotFoundError</code> כחלופה ל־<code>os.path.exists</code>.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

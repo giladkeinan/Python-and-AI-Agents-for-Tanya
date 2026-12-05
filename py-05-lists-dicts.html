@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 5 · רשימות ומילונים | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="5">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 5 מתוך 12 · שלב ב׳</span>
+    <h1>רשימות ומילונים</h1>
+    <p class="lead">עד עכשיו הסוכן שכח כל הודעה ברגע שענה עליה. היום ניתן לו זיכרון: רשימה של כל השיחה, ומילון של הגדרות וידע.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>ליצור רשימה (<code>list</code>), להוסיף לה (<code>append</code>), להסיר ממנה ולגשת לאיבר לפי מיקום.</li>
+      <li>לעבור על רשימה בלולאת <code>for</code> ולחתוך ממנה חלק (<code>[-3:]</code>).</li>
+      <li>ליצור מילון (<code>dict</code>) של מפתח וערך, לקרוא ולעדכן אותו.</li>
+      <li>לייצג הודעות שיחה כמו שמודלי שפה מקבלים אותן: רשימה של מילונים.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><b>רשימה</b> היא אוסף מסודר של ערכים בסוגריים מרובעים: <code>tools = ["מחשבון", "חיפוש"]</code>.
+    לכל איבר יש מיקום (אינדקס) שמתחיל מ־<b>0</b>. <code>tools[0]</code> הוא הראשון, ו־<code>tools[-1]</code> הוא האחרון.
+    <code>len(tools)</code> מחזיר כמה איברים יש.</p>
+  <p><b>מילון</b> הוא אוסף של זוגות "מפתח: ערך" בסוגריים מסולסלים: <code>settings = {"model": "mock-1", "temperature": 0.7}</code>.
+    ניגשים לערך לפי המפתח: <code>settings["model"]</code>. כדי לא לקבל שגיאה על מפתח שלא קיים, משתמשים ב־<code>settings.get("style", "רגיל")</code>.</p>
+  <div class="tip">🧠 <b>זיכרון של סוכן:</b> מודלי שפה מקבלים את השיחה כרשימה של מילונים. בכל מילון יש <code>role</code> (מי דיבר: system, user או assistant)
+    ו־<code>content</code> (מה נאמר). המודל עצמו לא זוכר כלום. הזיכרון הוא הרשימה שהסוכן שולח לו בכל פעם מחדש.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: היסטוריית שיחה ברשימה</h3>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+history = []
+history.append("משתמש: שלום")
+history.append("סוכן: היי! במה אפשר לעזור?")
+history.append("משתמש: מה השעה?")
+
+print("אורך ההיסטוריה:", len(history))
+print("ההודעה הראשונה:", history[0])
+print("ההודעה האחרונה:", history[-1])
+
+print("--- כל השיחה ---")
+for line in history:
+    print(line)
+</script>
+<script type="text/plain" class="expect">
+אורך ההיסטוריה: 3
+ההודעה הראשונה: משתמש: שלום
+ההודעה האחרונה: משתמש: מה השעה?
+--- כל השיחה ---
+משתמש: שלום
+סוכן: היי! במה אפשר לעזור?
+משתמש: מה השעה?
+</script>
+  </div>
+
+  <h3>דוגמה 2: הודעות בפורמט של מודל שפה</h3>
+  <p>בתוך f-string עם מרכאות כפולות משתמשים במרכאות בודדות לשם המפתח: <code>m['role']</code>.</p>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+message = {"role": "user", "content": "תסכם לי את המאמר"}
+print(message["role"])
+print(message["content"])
+
+messages = [
+    {"role": "system", "content": "אתה עוזר מנומס."},
+    {"role": "user", "content": "שלום"},
+    {"role": "assistant", "content": "שלום! איך אפשר לעזור?"},
+]
+
+for m in messages:
+    print(f"[{m['role']}] {m['content']}")
+</script>
+<script type="text/plain" class="expect">
+user
+תסכם לי את המאמר
+[system] אתה עוזר מנומס.
+[user] שלום
+[assistant] שלום! איך אפשר לעזור?
+</script>
+  </div>
+
+  <h3>דוגמה 3: הגדרות הסוכן במילון</h3>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+settings = {"model": "mock-1", "temperature": 0.7, "max_tokens": 200}
+
+settings["temperature"] = 0.2      # עדכון ערך קיים
+settings["language"] = "עברית"     # הוספת מפתח חדש
+
+print("סגנון:", settings.get("style", "רגיל"))   # מפתח שלא קיים
+
+for key, value in settings.items():
+    print(f"{key} = {value}")
+</script>
+<script type="text/plain" class="expect">
+סגנון: רגיל
+model = mock-1
+temperature = 0.2
+max_tokens = 200
+language = עברית
+</script>
+  </div>
+
+  <h3>דוגמה 4: סוכן תמיכה עם מאגר ידע וזיכרון</h3>
+  <p>המילון <code>faq</code> הוא "מאגר הידע" של הסוכן. הרשימה <code>memory</code> זוכרת את השאלות.
+    <code>continue</code> מדלג לסיבוב הבא של הלולאה.</p>
+  <div class="code" data-run data-title="דוגמה 4">
+<script type="text/plain">
+faq = {
+    "מחיר": "המנוי עולה 30 ש\"ח לחודש.",
+    "שעות": "התמיכה זמינה 24/7, כי אני סוכן :)",
+    "ביטול": "אפשר לבטל בכל רגע מההגדרות.",
+}
+memory = []
+
+while True:
+    msg = input("אתה: ").strip()
+    if msg == "ביי":
+        break
+    if msg == "היסטוריה":
+        print("--- מה שאני זוכר ---")
+        for item in memory:
+            print("-", item)
+        continue
+
+    memory.append(msg)
+    answer = "אין לי תשובה לזה עדיין."
+    for keyword in faq:
+        if keyword in msg:
+            answer = faq[keyword]
+    print("סוכן:", answer)
+
+print(f"סוכן: להתראות! שאלת {len(memory)} שאלות.")
+</script>
+<script type="text/plain" class="stdin">
+מה המחיר?
+רוצה ביטול של המנוי
+היסטוריה
+ביי
+</script>
+<script type="text/plain" class="expect">
+אתה: מה המחיר?
+סוכן: המנוי עולה 30 ש"ח לחודש.
+אתה: רוצה ביטול של המנוי
+סוכן: אפשר לבטל בכל רגע מההגדרות.
+אתה: היסטוריה
+--- מה שאני זוכר ---
+- מה המחיר?
+- רוצה ביטול של המנוי
+אתה: ביי
+סוכן: להתראות! שאלת 2 שאלות.
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: ארגז הכלים <span class="level easy">קל</span></h3>
+    <p>התחילו מ־<code>tools = ["מחשבון", "חיפוש", "מזג אוויר"]</code>. הוסיפו "תרגום", הסירו "חיפוש" (<code>tools.remove(...)</code>),
+      הדפיסו כמה כלים יש, ואז כל כלי בשורה משלו עם מספר. בסוף בדקו עם <code>in</code> אם "מחשבון" ברשימה.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+tools = ["מחשבון", "חיפוש", "מזג אוויר"]
+tools.append("תרגום")
+tools.remove("חיפוש")
+
+print("מספר כלים:", len(tools))
+number = 1
+for tool in tools:
+    print(f"{number}. {tool}")
+    number = number + 1
+
+if "מחשבון" in tools:
+    print("יש מחשבון בארגז!")
+</script>
+<script type="text/plain" class="expect">
+מספר כלים: 3
+1. מחשבון
+2. מזג אוויר
+3. תרגום
+יש מחשבון בארגז!
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: חלון הקשר <span class="level mid">בינוני</span></h3>
+    <p>לסוכן יש זיכרון קצר: הוא שולח למודל רק את 3 ההודעות האחרונות. בהינתן הרשימה למטה, הדפיסו רק אותן,
+      בעזרת חיתוך <code>history[-3:]</code>. הדפיסו גם כמה הודעות "נשכחו".</p>
+    <div class="code" data-run data-title="נקודת התחלה">
+<script type="text/plain">
+history = ["היי", "מה שלומך?", "ספר לי על רובוטים", "ומה עם מכוניות?", "תודה", "עוד שאלה"]
+</script>
+    </div>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+history = ["היי", "מה שלומך?", "ספר לי על רובוטים", "ומה עם מכוניות?", "תודה", "עוד שאלה"]
+window = 3
+
+recent = history[-window:]
+for msg in recent:
+    print(msg)
+print("נשכחו:", len(history) - len(recent), "הודעות")
+</script>
+<script type="text/plain" class="expect">
+ומה עם מכוניות?
+תודה
+עוד שאלה
+נשכחו: 3 הודעות
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: פרופיל משתמש <span class="level mid">בינוני</span></h3>
+    <p>הסוכן לומד על המשתמש. שאלו שם, עיר ותחביב, ושמרו את התשובות במילון <code>profile</code>.
+      בסוף הדפיסו את כל מה שהסוכן יודע, בלולאה על <code>profile.items()</code>.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+profile = {}
+profile["שם"] = input("איך קוראים לך? ")
+profile["עיר"] = input("איפה אתה גר? ")
+profile["תחביב"] = input("מה התחביב שלך? ")
+
+print("--- מה שאני יודע עליך ---")
+for key, value in profile.items():
+    print(f"{key}: {value}")
+</script>
+<script type="text/plain" class="stdin">
+איתי
+חיפה
+שחמט
+</script>
+<script type="text/plain" class="expect">
+איך קוראים לך? איתי
+איפה אתה גר? חיפה
+מה התחביב שלך? שחמט
+--- מה שאני יודע עליך ---
+שם: איתי
+עיר: חיפה
+תחביב: שחמט
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: סטטיסטיקת שיחה <span class="level hard">אתגר</span></h3>
+    <p>בהינתן רשימת הודעות בפורמט של מודל שפה, ספרו כמה הודעות יש לכל <code>role</code>, בעזרת מילון מונים.
+      הדפיסו גם את ההודעה הארוכה ביותר של המשתמש.</p>
+    <div class="code" data-run data-title="נקודת התחלה">
+<script type="text/plain">
+messages = [
+    {"role": "system", "content": "אתה סוכן עוזר."},
+    {"role": "user", "content": "שלום"},
+    {"role": "assistant", "content": "היי!"},
+    {"role": "user", "content": "תסביר לי מה זה סוכן AI בבקשה"},
+    {"role": "assistant", "content": "תוכנה שמחליטה ופועלת לבד."},
+    {"role": "user", "content": "תודה"},
+]
+</script>
+    </div>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+messages = [
+    {"role": "system", "content": "אתה סוכן עוזר."},
+    {"role": "user", "content": "שלום"},
+    {"role": "assistant", "content": "היי!"},
+    {"role": "user", "content": "תסביר לי מה זה סוכן AI בבקשה"},
+    {"role": "assistant", "content": "תוכנה שמחליטה ופועלת לבד."},
+    {"role": "user", "content": "תודה"},
+]
+
+counts = {}
+longest = ""
+for m in messages:
+    role = m["role"]
+    counts[role] = counts.get(role, 0) + 1
+    if role == "user" and len(m["content"]) > len(longest):
+        longest = m["content"]
+
+for role, n in counts.items():
+    print(f"{role}: {n}")
+print("ההודעה הארוכה ביותר:", longest)
+</script>
+<script type="text/plain" class="expect">
+system: 1
+user: 3
+assistant: 2
+ההודעה הארוכה ביותר: תסביר לי מה זה סוכן AI בבקשה
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 75–90 דקות. אפשר לפצל: רשימות בשיעור אחד, מילונים בשיעור שני.</li>
+      <li><b>אינדקס מ־0:</b> המקור הנפוץ ביותר לבלבול. ציירו קופסאות עם מספרים מתחת, כולל אינדקסים שליליים.</li>
+      <li><b>רשימה מול מילון:</b> רשימה כשהסדר חשוב (היסטוריה), מילון כשמחפשים לפי שם (הגדרות, מאגר ידע).</li>
+      <li><b>חיבור לעולם ה־AI:</b> דוגמה 2 היא בדיוק הפורמט שממשקי API של מודלי שפה מקבלים. תרגיל 2 ממחיש למה צ'אטבוטים "שוכחים" בשיחות ארוכות.</li>
+      <li><b>טעות נפוצה:</b> <code>KeyError</code> כשניגשים למפתח שלא קיים. זו הזדמנות להראות את <code>.get()</code>.</li>
+      <li><b>הכנה לשיעור הבא:</b> שאלו: "מה אם כל מילת מפתח במילון הייתה מפעילה פעולה, ולא רק מחזירה טקסט?" מכאן מגיעים לפונקציות ככלים.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

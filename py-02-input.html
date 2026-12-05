@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 2 · משתנים וקלט: input | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="2">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 2 מתוך 12 · שלב א׳</span>
+    <h1>משתנים וקלט: <code>input</code></h1>
+    <p class="lead">סוכן טוב לא רק מדבר, הוא גם מקשיב. היום הסוכן ישאל את המשתמש שאלות, יזכור את התשובות ויענה בהתאם.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>ליצור משתנים ולשנות את ערכם.</li>
+      <li>לקלוט טקסט מהמשתמש עם <code>input</code>.</li>
+      <li>לחבר מחרוזות עם <code>+</code> ולבנות משפטים עם f-string.</li>
+      <li>להמיר טקסט למספר עם <code>int</code> ו־<code>float</code>, ולחשב.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><b>משתנה</b> הוא שם שמצביע על ערך, כמו תווית על קופסה: <code>agent_name = "עוזרון"</code>.
+    הסימן <code>=</code> פירושו "שים בתוך", ולא "שווה" כמו במתמטיקה. אפשר לשים ערך חדש באותו משתנה בכל רגע.</p>
+  <p><code>input("שאלה")</code> מציג את השאלה, מחכה שהמשתמש יקליד ויקיש Enter, ומחזיר את מה שהוקלד. <b>תמיד כמחרוזת</b>,
+    גם אם הוקלד מספר. כדי לחשב צריך להמיר: <code>int(...)</code> למספר שלם, <code>float(...)</code> למספר עשרוני.</p>
+  <p><b>f-string</b> היא מחרוזת עם <code>f</code> לפני המרכאות. בתוכה אפשר לשתול משתנים בסוגריים מסולסלים:
+    <code>f"שלום {name}"</code>. זו הדרך הנוחה ביותר לבנות תשובות של סוכן.</p>
+  <div class="tip">💡 שמות משתנים כותבים באנגלית, באותיות קטנות, עם קו תחתון בין מילים: <code>user_name</code>, <code>max_tokens</code>.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: משתנים של סוכן</h3>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+agent_name = "עוזרון"
+model = "mock-1"
+tools_count = 3
+
+print("שמי", agent_name)
+print("אני רץ על המודל", model)
+print("יש לי", tools_count, "כלים")
+
+tools_count = tools_count + 1   # הוספנו כלי חדש
+print("עכשיו יש לי", tools_count, "כלים")
+</script>
+<script type="text/plain" class="expect">
+שמי עוזרון
+אני רץ על המודל mock-1
+יש לי 3 כלים
+עכשיו יש לי 4 כלים
+</script>
+  </div>
+
+  <h3>דוגמה 2: סוכן שמברך בשם</h3>
+  <p>בתיבת "קלט לתוכנית" כתוב כבר שם. אפשר לשנות אותו ולהריץ שוב.</p>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+agent_name = "עוזרון"
+user_name = input("מה שמך? ")
+print("שלום " + user_name + "! אני " + agent_name + ".")
+print(f"נעים מאוד, {user_name}. במה אוכל לעזור?")
+</script>
+<script type="text/plain" class="stdin">
+דנה
+</script>
+<script type="text/plain" class="expect">
+מה שמך? דנה
+שלום דנה! אני עוזרון.
+נעים מאוד, דנה. במה אוכל לעזור?
+</script>
+  </div>
+
+  <h3>דוגמה 3: מספרים מהקלט, הערכת זמן</h3>
+  <p>הסוכן מעריך כמה זמן ייקח לו לטפל בבקשות. בלי <code>int</code> התוכנית הייתה נכשלת: אי אפשר לכפול טקסט במספר עשרוני.</p>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+seconds_per_task = 2.5
+tasks = int(input("כמה בקשות לשלוח לסוכן? "))
+total = tasks * seconds_per_task
+print(f"הסוכן יטפל ב-{tasks} בקשות בערך תוך {total} שניות.")
+</script>
+<script type="text/plain" class="stdin">
+8
+</script>
+<script type="text/plain" class="expect">
+כמה בקשות לשלוח לסוכן? 8
+הסוכן יטפל ב-8 בקשות בערך תוך 20.0 שניות.
+</script>
+  </div>
+
+  <h3>דוגמה 4: הערכת טוקנים</h3>
+  <p>מודלי שפה סופרים טקסט ב<b>טוקנים</b>, ומילה היא בערך 1.3 טוקנים. <code>round</code> מעגל את התוצאה.</p>
+  <div class="code" data-run data-title="דוגמה 4">
+<script type="text/plain">
+words = int(input("כמה מילים יש בהודעה? "))
+price_per_1000 = float(input("מחיר ל-1000 טוקנים (בדולר)? "))
+
+tokens = round(words * 1.3)
+cost = tokens / 1000 * price_per_1000
+
+print(f"הערכה: {tokens} טוקנים")
+print(f"עלות משוערת: {round(cost, 4)} דולר")
+</script>
+<script type="text/plain" class="stdin">
+500
+0.002
+</script>
+<script type="text/plain" class="expect">
+כמה מילים יש בהודעה? 500
+מחיר ל-1000 טוקנים (בדולר)? 0.002
+הערכה: 650 טוקנים
+עלות משוערת: 0.0013 דולר
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: סוכן עם שתי שאלות <span class="level easy">קל</span></h3>
+    <p>הסוכן שואל את המשתמש מה שמו ומה הנושא שמעניין אותו, ועונה במשפט אחד שכולל את שתי התשובות.
+      למשל: <code>מעולה נועה, בוא נלמד על רובוטים!</code></p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+name = input("איך קוראים לך? ")
+topic = input("על מה בא לך ללמוד? ")
+print(f"מעולה {name}, בוא נלמד על {topic}!")
+</script>
+<script type="text/plain" class="stdin">
+נועה
+רובוטים
+</script>
+<script type="text/plain" class="expect">
+איך קוראים לך? נועה
+על מה בא לך ללמוד? רובוטים
+מעולה נועה, בוא נלמד על רובוטים!
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: למה זה לא עובד? <span class="level easy">קל</span></h3>
+    <p>הסוכן צריך לחשב כמה הודעות יישארו מתוך מכסה של 100. הריצו, הבינו את השגיאה ותקנו.</p>
+    <div class="code" data-run data-title="קוד עם באג">
+<script type="text/plain">
+used = input("כמה הודעות כבר שלחת? ")
+left = 100 - used
+print("נשארו לך", left, "הודעות")
+</script>
+<script type="text/plain" class="stdin">
+37
+</script>
+    </div>
+    <details class="solution"><summary></summary>
+      <p><code>input</code> מחזיר מחרוזת, ואי אפשר לחסר מחרוזת ממספר. צריך <code>int</code>:</p>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+used = int(input("כמה הודעות כבר שלחת? "))
+left = 100 - used
+print("נשארו לך", left, "הודעות")
+</script>
+<script type="text/plain" class="stdin">
+37
+</script>
+<script type="text/plain" class="expect">
+כמה הודעות כבר שלחת? 37
+נשארו לך 63 הודעות
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: הגדרות הסוכן <span class="level mid">בינוני</span></h3>
+    <p>קלטו מהמשתמש שם לסוכן, ערך <code>temperature</code> (מספר עשרוני, למשל 0.7) ומספר מרבי של טוקנים (מספר שלם).
+      הדפיסו סיכום הגדרות, ובשורה נוספת את מספר הטוקנים המרבי כפול 2 ("במצב מורחב").</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+name = input("שם הסוכן: ")
+temperature = float(input("temperature: "))
+max_tokens = int(input("max_tokens: "))
+
+print("--- הגדרות ---")
+print(f"שם: {name}")
+print(f"יצירתיות (temperature): {temperature}")
+print(f"אורך מרבי: {max_tokens} טוקנים")
+print(f"במצב מורחב: {max_tokens * 2} טוקנים")
+</script>
+<script type="text/plain" class="stdin">
+עוזרון
+0.7
+300
+</script>
+<script type="text/plain" class="expect">
+שם הסוכן: עוזרון
+temperature: 0.7
+max_tokens: 300
+--- הגדרות ---
+שם: עוזרון
+יצירתיות (temperature): 0.7
+אורך מרבי: 300 טוקנים
+במצב מורחב: 600 טוקנים
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: חלון הקשר <span class="level hard">אתגר</span></h3>
+    <p>למודל יש "חלון הקשר" של 4000 טוקנים. קלטו כמה טוקנים תופסת הוראת המערכת וכמה תופסת השיחה עד עכשיו.
+      הדפיסו כמה טוקנים נשארו, וגם איזה אחוז מהחלון כבר מנוצל (מעוגל למספר שלם).</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+window_size = 4000
+system_tokens = int(input("טוקנים בהוראת המערכת: "))
+chat_tokens = int(input("טוקנים בשיחה: "))
+
+used = system_tokens + chat_tokens
+left = window_size - used
+percent = round(used / window_size * 100)
+
+print(f"נשארו {left} טוקנים")
+print(f"החלון מנוצל ב-{percent}%")
+</script>
+<script type="text/plain" class="stdin">
+350
+1450
+</script>
+<script type="text/plain" class="expect">
+טוקנים בהוראת המערכת: 350
+טוקנים בשיחה: 1450
+נשארו 2200 טוקנים
+החלון מנוצל ב-45%
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 60 דקות.</li>
+      <li><b>הקלט בדף:</b> בדפדפן אין מקלדת "חיה" כמו בטרמינל, ולכן כותבים את התשובות מראש בתיבת הקלט. במחשב (IDLE) התוכנית עוצרת ומחכה. כדאי להראות את שתי הדרכים.</li>
+      <li><b>המושג החשוב בשיעור:</b> <code>input</code> מחזיר תמיד מחרוזת. תרגיל 2 בנוי סביב הטעות הזו. תנו לתלמיד להיתקל בה לבד לפני שמסבירים.</li>
+      <li><b>שאלת חשיבה:</b> מה יודפס מ־<code>"3" + "4"</code> ומה מ־<code>3 + 4</code>? זו דרך טובה לבדוק הבנה של סוגי נתונים.</li>
+      <li><b>חיבור לעולם ה־AI:</b> טוקנים, חלון הקשר ו־temperature הם מונחים שהתלמיד יפגוש בכל כלי AI. מספיק להבין אותם ברמה אינטואיטיבית.</li>
+      <li><b>הרחבה:</b> תלמיד מהיר יכול להוסיף <code>.strip()</code> לקלט (מנקה רווחים בקצוות). זה יחזור בשיעור הבא.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

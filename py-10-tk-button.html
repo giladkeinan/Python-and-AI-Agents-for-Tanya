@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 10 · tkinter: כפתור ושדה קלט | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="10">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 10 מתוך 12 · שלב ג׳</span>
+    <h1>tkinter: כפתור ושדה קלט</h1>
+    <p class="lead">חלון שרק מציג טקסט הוא פוסטר. היום החלון יקשיב: המשתמש יקליד, ילחץ, והסוכן יגיב.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>ליצור כפתור (<code>Button</code>) ולחבר אליו פונקציה עם <code>command</code>.</li>
+      <li>לקלוט טקסט משדה (<code>Entry</code>) עם <code>.get()</code> ולנקות אותו עם <code>.delete</code>.</li>
+      <li>להגיב למקש Enter עם <code>bind</code>.</li>
+      <li>לסדר וידג'טים בשורה בעזרת <code>Frame</code> ו־<code>side</code>.</li>
+      <li>לחבר את בוט הכללים משיעורים 3 ו־6 לממשק חלונאי.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p>בתוכנית חלונאית הקוד לא רץ מלמעלה למטה ואז נגמר. הוא <b>מחכה לאירועים</b>. כשהמשתמש לוחץ על כפתור,
+    tkinter מפעיל את הפונקציה שנתנו לו ב־<code>command</code>. פונקציה כזו נקראת <b>callback</b>.</p>
+  <div class="warn">⚠️ כותבים <code>command=turn_on</code>, <b>בלי סוגריים</b>. עם סוגריים, <code>turn_on()</code> הייתה רצה מיד ביצירת הכפתור, ולא בלחיצה.</div>
+  <p><code>Entry</code> הוא שדה טקסט בשורה אחת. <code>entry.get()</code> מחזיר את מה שכתוב בו (כמו <code>input</code>),
+    ו־<code>entry.delete(0, tk.END)</code> מוחק הכול. <code>justify="right"</code> מיישר את הטקסט לימין, וזה נוח לעברית.</p>
+  <p><code>Frame</code> הוא מסגרת בלתי נראית שמקבצת וידג'טים. בעזרתה שמים כפתור ושדה באותה שורה: <code>pack(side="left")</code>.</p>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: כפתור הפעלה</h3>
+  <div class="code" data-title="דוגמה 1 · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+root = tk.Tk()
+root.title("הפעלת סוכן")
+root.geometry("320x150")
+
+status = tk.Label(root, text="הסוכן כבוי", font=("Arial", 14), fg="gray")
+status.pack(pady=20)
+
+def turn_on():
+    status.config(text="הסוכן פעיל!", fg="green")
+
+button = tk.Button(root, text="הפעל סוכן", command=turn_on)
+button.pack()
+
+root.mainloop()
+</script>
+  </div>
+  <div class="tkwin" style="max-width:320px">
+    <div class="tk-title"><span class="feather"></span><span class="name">הפעלת סוכן</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="height:140px;text-align:center;font-family:Arial">
+      <div class="tk-label" id="m1-status" style="font-size:18px;color:gray;margin:14px 0 16px">הסוכן כבוי</div>
+      <button type="button" class="tk-button" id="m1-btn">הפעל סוכן</button>
+    </div>
+  </div>
+  <p class="mock-caption">הדמיה חיה: לחצו על הכפתור</p>
+
+  <h3>דוגמה 2: סוכן ברכות</h3>
+  <div class="code" data-title="דוגמה 2 · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+def greet():
+    name = entry.get().strip()
+    if name == "":
+        answer.config(text="לא כתבת שם...", fg="red")
+    else:
+        answer.config(text=f"שלום {name}! אני עוזרון.", fg="blue")
+
+root = tk.Tk()
+root.title("סוכן ברכות")
+root.geometry("340x180")
+
+tk.Label(root, text="מה שמך?", font=("Arial", 13)).pack(pady=(15, 5))
+entry = tk.Entry(root, font=("Arial", 13), justify="right")
+entry.pack()
+tk.Button(root, text="ברך אותי", command=greet).pack(pady=8)
+answer = tk.Label(root, text="", font=("Arial", 13))
+answer.pack()
+
+root.mainloop()
+</script>
+  </div>
+  <div class="tkwin" style="max-width:340px">
+    <div class="tk-title"><span class="feather"></span><span class="name">סוכן ברכות</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="text-align:center;font-family:Arial;font-size:16px">
+      <div class="tk-label">מה שמך?</div>
+      <input class="tk-entry" id="m2-entry" style="max-width:220px" aria-label="שם">
+      <div style="margin:10px 0"><button type="button" class="tk-button" id="m2-btn">ברך אותי</button></div>
+      <div class="tk-label" id="m2-answer" style="min-height:24px"></div>
+    </div>
+  </div>
+  <p class="mock-caption">הדמיה חיה: כתבו שם ולחצו</p>
+
+  <h3>דוגמה 3: שאל את עוזרון</h3>
+  <p>פונקציית <code>answer</code> היא בוט הכללים משיעור 3, עטוף בפונקציה כמו בשיעור 6. הממשק רק קורא לה.
+    כשמחברים פונקציה ל־<code>bind</code>, tkinter מעביר לה פרמטר <code>event</code>. לכן <code>ask(event=None)</code> מתאימה גם לכפתור וגם ל־Enter.</p>
+  <div class="code" data-title="דוגמה 3 · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+def answer(question):
+    if "שלום" in question or "היי" in question:
+        return "שלום! במה אפשר לעזור?"
+    elif "שם" in question:
+        return "קוראים לי עוזרון."
+    elif "תודה" in question:
+        return "בשמחה!"
+    return "לא הבנתי. נסו: שלום, שם, תודה."
+
+def ask(event=None):
+    question = entry.get().strip()
+    if not question:
+        return
+    reply.config(text="עוזרון: " + answer(question))
+    entry.delete(0, tk.END)
+
+root = tk.Tk()
+root.title("שאל את עוזרון")
+root.geometry("380x160")
+
+row = tk.Frame(root)
+row.pack(pady=15, padx=10, fill="x")
+tk.Button(row, text="שאל", command=ask).pack(side="left")
+entry = tk.Entry(row, font=("Arial", 13), justify="right")
+entry.pack(side="left", fill="x", expand=True, padx=(6, 0))
+entry.bind("<Return>", ask)
+
+reply = tk.Label(root, text="עוזרון: שאלו אותי משהו", font=("Arial", 13), wraplength=340)
+reply.pack(pady=10)
+
+root.mainloop()
+</script>
+  </div>
+  <div class="tkwin" style="max-width:380px">
+    <div class="tk-title"><span class="feather"></span><span class="name">שאל את עוזרון</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="font-family:Arial;font-size:16px;min-height:120px">
+      <div class="tk-row"><button type="button" class="tk-button" id="m3-btn">שאל</button><input class="tk-entry" id="m3-entry" aria-label="שאלה"></div>
+      <div class="tk-label" id="m3-reply" style="text-align:center;margin-top:16px;direction:rtl">עוזרון: שאלו אותי משהו</div>
+    </div>
+  </div>
+  <p class="mock-caption">הדמיה חיה: נסו "היי", "מה השם שלך?" או "תודה", ולחצו Enter</p>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: כפתור ניקוי <span class="level easy">קל</span></h3>
+    <p>הוסיפו לדוגמה 2 כפתור "נקה" שמוחק את מה שכתוב בשדה ואת הברכה.</p>
+    <details class="solution"><summary></summary>
+      <p>מוסיפים פונקציה וכפתור, לפני <code>root.mainloop()</code>:</p>
+      <div class="code" data-title="פתרון · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+def greet():
+    answer.config(text=f"שלום {entry.get().strip()}! אני עוזרון.")
+
+def clear():
+    entry.delete(0, tk.END)
+    answer.config(text="")
+
+root = tk.Tk()
+root.title("סוכן ברכות")
+
+entry = tk.Entry(root, font=("Arial", 13), justify="right")
+entry.pack(padx=20, pady=10)
+tk.Button(root, text="ברך אותי", command=greet).pack()
+tk.Button(root, text="נקה", command=clear).pack(pady=5)
+answer = tk.Label(root, text="", font=("Arial", 13))
+answer.pack(pady=10)
+
+root.mainloop()
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: מונה שאלות <span class="level mid">בינוני</span></h3>
+    <p>הוסיפו לדוגמה 3 תווית קטנה למטה: "שאלות שנשאלו: 0". בכל שאלה המספר עולה ב־1.
+      כדי לשנות משתנה שהוגדר מחוץ לפונקציה, כותבים בתחילת הפונקציה <code>global count</code>.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="פתרון · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+count = 0
+
+def answer(question):
+    if "שלום" in question:
+        return "שלום! במה אפשר לעזור?"
+    return "מעניין..."
+
+def ask(event=None):
+    global count
+    question = entry.get().strip()
+    if not question:
+        return
+    count = count + 1
+    reply.config(text="עוזרון: " + answer(question))
+    counter.config(text=f"שאלות שנשאלו: {count}")
+    entry.delete(0, tk.END)
+
+root = tk.Tk()
+root.title("שאל את עוזרון")
+
+entry = tk.Entry(root, font=("Arial", 13), justify="right")
+entry.pack(padx=20, pady=10)
+entry.bind("<Return>", ask)
+tk.Button(root, text="שאל", command=ask).pack()
+reply = tk.Label(root, text="", font=("Arial", 13))
+reply.pack(pady=10)
+counter = tk.Label(root, text="שאלות שנשאלו: 0", fg="gray")
+counter.pack(side="bottom", pady=5)
+
+root.mainloop()
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: הגדרת temperature עם בדיקה <span class="level hard">אתגר</span></h3>
+    <p>חלון עם שדה ל־temperature וכפתור "שמור". אם הערך הוא מספר בין 0 ל־2, מציגים בירוק "נשמר: 0.7".
+      אחרת מציגים באדום הודעת שגיאה, והתוכנית לא קורסת.
+      רמז: <code>text.replace(".", "", 1).isdigit()</code> בודק אם הטקסט הוא מספר (עם נקודה עשרונית אחת לכל היותר).</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="פתרון · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+def save():
+    text = entry.get().strip()
+    if not text.replace(".", "", 1).isdigit():
+        msg.config(text="זה לא מספר", fg="red")
+        return
+    value = float(text)
+    if value > 2:
+        msg.config(text="הערך חייב להיות בין 0 ל-2", fg="red")
+    else:
+        msg.config(text=f"נשמר: {value}", fg="green")
+
+root = tk.Tk()
+root.title("הגדרות")
+
+tk.Label(root, text="temperature (0 עד 2):", font=("Arial", 12)).pack(padx=20, pady=(15, 4))
+entry = tk.Entry(root, font=("Arial", 12), justify="center")
+entry.pack()
+tk.Button(root, text="שמור", command=save).pack(pady=8)
+msg = tk.Label(root, text="", font=("Arial", 12))
+msg.pack(pady=(0, 15))
+
+root.mainloop()
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 60 דקות.</li>
+      <li><b>הקפיצה המושגית:</b> תכנות מונחה אירועים. הקוד שבתוך <code>greet</code> לא רץ "בתור". הוא רץ <b>כשלוחצים</b>. שווה לשאול: "מתי השורה הזו רצה?" על כל שורה.</li>
+      <li><b>טעות נפוצה 1:</b> <code>command=greet()</code> עם סוגריים. הברכה מופיעה מיד, והכפתור לא עושה כלום.</li>
+      <li><b>טעות נפוצה 2:</b> <code>entry = tk.Entry(...).pack()</code> בשורה אחת. <code>pack</code> מחזיר <code>None</code>, ואז <code>entry.get()</code> נכשל. כשצריך לגשת לווידג'ט אחר כך, יוצרים אותו בשורה אחת ועושים לו <code>pack</code> בשורה נפרדת.</li>
+      <li><b>עברית ב־Entry:</b> ההקלדה בעברית עובדת, אבל הסמן עלול לזוז בצורה מוזרה כשמערבבים עברית ואנגלית. זו מגבלה של tkinter, לא באג בקוד.</li>
+      <li><b>חיבור לעולם ה־AI:</b> הממשק והמוח נפרדים. <code>answer</code> לא יודעת שיש חלון. אפשר להחליף אותה בסוכן משיעור 8 בלי לגעת בממשק. זה עיקרון חשוב באפליקציות AI אמיתיות.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+<script>
+  (function () {
+    // דוגמה 1
+    document.getElementById("m1-btn").addEventListener("click", function () {
+      var s = document.getElementById("m1-status");
+      s.textContent = "הסוכן פעיל!";
+      s.style.color = "green";
+    });
+    // דוגמה 2
+    document.getElementById("m2-btn").addEventListener("click", function () {
+      var name = document.getElementById("m2-entry").value.trim();
+      var a = document.getElementById("m2-answer");
+      if (!name) { a.textContent = "לא כתבת שם..."; a.style.color = "red"; }
+      else { a.textContent = "שלום " + name + "! אני עוזרון."; a.style.color = "blue"; }
+    });
+    // דוגמה 3: אותם כללים כמו בפונקציה answer בפייתון
+    function answer(q) {
+      if (q.indexOf("שלום") >= 0 || q.indexOf("היי") >= 0) return "שלום! במה אפשר לעזור?";
+      if (q.indexOf("שם") >= 0) return "קוראים לי עוזרון.";
+      if (q.indexOf("תודה") >= 0) return "בשמחה!";
+      return "לא הבנתי. נסו: שלום, שם, תודה.";
+    }
+    var e3 = document.getElementById("m3-entry");
+    function ask() {
+      var q = e3.value.trim();
+      if (!q) return;
+      document.getElementById("m3-reply").textContent = "עוזרון: " + answer(q);
+      e3.value = "";
+    }
+    document.getElementById("m3-btn").addEventListener("click", ask);
+    e3.addEventListener("keydown", function (ev) { if (ev.key === "Enter") ask(); });
+  })();
+</script>
+</body>
+</html>

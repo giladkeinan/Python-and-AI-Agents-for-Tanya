@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 8 · מחלקות ואובייקטים | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="8">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 8 מתוך 12 · שלב ב׳</span>
+    <h1>מחלקות: מרכיבים סוכן שלם</h1>
+    <p class="lead">יש לנו כבר זיכרון, כלים, לולאה וקבצים. היום נארוז את כולם ל"תבנית" אחת בשם <code>Agent</code>,
+      וניצור ממנה כמה סוכנים שונים. זה גם הבסיס לממשק החלונאי שנבנה בהמשך.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>להגדיר מחלקה עם <code>class</code> וליצור ממנה אובייקטים.</li>
+      <li>להבין את <code>__init__</code> ואת <code>self</code>.</li>
+      <li>לכתוב שיטות (פונקציות של אובייקט) ולשמור מצב בתכונות (<code>self.memory</code>).</li>
+      <li>לבנות סוכן מדומה מלא: מודל מדומה שמחליט, כלים, ולולאת "חשוב, פעל, צפה".</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><b>מחלקה</b> (class) היא תבנית. <b>אובייקט</b> הוא משהו שנוצר מהתבנית. המחלקה <code>Agent</code> מתארת מה יש לכל סוכן
+    (שם, זיכרון, כלים) ומה הוא יודע לעשות (לענות, לזכור). מכל מחלקה אפשר ליצור כמה סוכנים, ולכל אחד זיכרון משלו.</p>
+  <ul>
+    <li><code>__init__</code> רצה פעם אחת, ברגע שיוצרים אובייקט חדש. בה מגדירים את התכונות ההתחלתיות.</li>
+    <li><code>self</code> הוא "האובייקט הזה עצמו". <code>self.name</code> פירושו "השם של הסוכן הזה".</li>
+    <li><b>שיטה</b> (method) היא פונקציה שמוגדרת בתוך המחלקה, ותמיד מקבלת <code>self</code> כפרמטר ראשון.</li>
+  </ul>
+  <div class="tip">🧩 <b>סוכן מדומה:</b> בדוגמה 3 יש מחלקה <code>MockLLM</code> שמתנהגת כמו מודל שפה: מקבלת שאלה ומחליטה אם לענות או להפעיל כלי.
+    אצלנו ההחלטה מבוססת על כללים. בסוכן אמיתי מחליפים רק את המחלקה הזו בקריאה למודל אמיתי, וכל השאר נשאר אותו דבר.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: מחלקה ושני אובייקטים</h3>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+class Agent:
+    def __init__(self, name, role):
+        self.name = name
+        self.role = role
+
+    def introduce(self):
+        return f"אני {self.name}, {self.role}."
+
+helper = Agent("עוזרון", "עוזר כללי")
+chef = Agent("שפית", "סוכנת מתכונים")
+
+print(helper.introduce())
+print(chef.introduce())
+print("השם של הסוכנת השנייה:", chef.name)
+</script>
+<script type="text/plain" class="expect">
+אני עוזרון, עוזר כללי.
+אני שפית, סוכנת מתכונים.
+השם של הסוכנת השנייה: שפית
+</script>
+  </div>
+
+  <h3>דוגמה 2: לכל סוכן זיכרון משלו</h3>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+class Agent:
+    def __init__(self, name):
+        self.name = name
+        self.memory = []
+
+    def chat(self, message):
+        self.memory.append(message)
+        return f"{self.name}: קיבלתי. זו ההודעה ה-{len(self.memory)} שלך."
+
+    def show_memory(self):
+        print(f"--- הזיכרון של {self.name} ---")
+        for m in self.memory:
+            print("-", m)
+
+a = Agent("עוזרון")
+b = Agent("בוטי")
+
+print(a.chat("שלום"))
+print(a.chat("תזכור שאני אוהבת קפה"))
+print(b.chat("היי"))
+
+a.show_memory()
+b.show_memory()
+</script>
+<script type="text/plain" class="expect">
+עוזרון: קיבלתי. זו ההודעה ה-1 שלך.
+עוזרון: קיבלתי. זו ההודעה ה-2 שלך.
+בוטי: קיבלתי. זו ההודעה ה-1 שלך.
+--- הזיכרון של עוזרון ---
+- שלום
+- תזכור שאני אוהבת קפה
+--- הזיכרון של בוטי ---
+- היי
+</script>
+  </div>
+
+  <h3>דוגמה 3: סוכן מדומה מלא</h3>
+  <p>זו התוכנית החשובה בקורס. היא מחברת את כל מה שלמדנו: תנאים, לולאה, רשימה, מילון כלים, פונקציות ומחלקות.
+    <code>decide</code> מחזירה שני ערכים יחד (tuple), ו־<code>kind, value = ...</code> מפרק אותם לשני משתנים.</p>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+# ----- כלים -----
+def calculator(question):
+    total = 0
+    for word in question.split():
+        if word.isdigit():
+            total = total + int(word)
+    return total
+
+def weather(question):
+    return "24 מעלות ושמש (מדומה)"
+
+# ----- מודל שפה מדומה -----
+class MockLLM:
+    def decide(self, question, observations):
+        if observations:                       # כבר יש תוצאה מכלי
+            return "answer", f"לפי מה שמצאתי: {observations[-1]}"
+        if "+" in question:
+            return "tool", "calculator"
+        if "מזג" in question:
+            return "tool", "weather"
+        return "answer", "אני לא בטוח. נסו לשאול על חשבון או על מזג האוויר."
+
+# ----- הסוכן -----
+class Agent:
+    def __init__(self, name, llm, tools, max_steps=3):
+        self.name = name
+        self.llm = llm
+        self.tools = tools
+        self.max_steps = max_steps
+
+    def run(self, question):
+        print(f"[{self.name}] שאלה: {question}")
+        observations = []
+        for step in range(1, self.max_steps + 1):
+            kind, value = self.llm.decide(question, observations)   # חשוב
+            if kind == "answer":
+                print(f"  צעד {step}: עונה")
+                return value
+            print(f"  צעד {step}: מפעיל את הכלי {value}")
+            result = self.tools[value](question)                      # פעל
+            print(f"  צעד {step}: תצפית: {result}")                    # צפה
+            observations.append(result)
+        return "נגמרו הצעדים."
+
+bot = Agent("עוזרון", MockLLM(), {"calculator": calculator, "weather": weather})
+print(bot.run("כמה זה 7 + 5"))
+print(bot.run("מה מזג האוויר?"))
+print(bot.run("מה המשמעות של החיים?"))
+</script>
+<script type="text/plain" class="expect">
+[עוזרון] שאלה: כמה זה 7 + 5
+  צעד 1: מפעיל את הכלי calculator
+  צעד 1: תצפית: 12
+  צעד 2: עונה
+לפי מה שמצאתי: 12
+[עוזרון] שאלה: מה מזג האוויר?
+  צעד 1: מפעיל את הכלי weather
+  צעד 1: תצפית: 24 מעלות ושמש (מדומה)
+  צעד 2: עונה
+לפי מה שמצאתי: 24 מעלות ושמש (מדומה)
+[עוזרון] שאלה: מה המשמעות של החיים?
+  צעד 1: עונה
+אני לא בטוח. נסו לשאול על חשבון או על מזג האוויר.
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: לשכוח <span class="level easy">קל</span></h3>
+    <p>הוסיפו לסוכן מדוגמה 2 שתי שיטות: <code>count()</code> שמחזירה כמה הודעות בזיכרון, ו־<code>forget()</code> שמרוקנת את הזיכרון.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+class Agent:
+    def __init__(self, name):
+        self.name = name
+        self.memory = []
+
+    def chat(self, message):
+        self.memory.append(message)
+
+    def count(self):
+        return len(self.memory)
+
+    def forget(self):
+        self.memory = []
+
+a = Agent("עוזרון")
+a.chat("שלום")
+a.chat("מה נשמע")
+print("לפני:", a.count())
+a.forget()
+print("אחרי:", a.count())
+</script>
+<script type="text/plain" class="expect">
+לפני: 2
+אחרי: 0
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: אישיות <span class="level mid">בינוני</span></h3>
+    <p>הוסיפו למחלקה תכונה <code>style</code> ("רשמי" או "חברי"). השיטה <code>greet(user)</code> מברכת לפי הסגנון.
+      צרו שני סוכנים בסגנונות שונים ובקשו מכל אחד לברך את "נועה".</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+class Agent:
+    def __init__(self, name, style="חברי"):
+        self.name = name
+        self.style = style
+
+    def greet(self, user):
+        if self.style == "רשמי":
+            return f"שלום רב, {user}. שמי {self.name}. כיצד אוכל לסייע?"
+        return f"היי {user}! אני {self.name}, מה קורה?"
+
+formal = Agent("מר בוט", "רשמי")
+buddy = Agent("בוטי")
+print(formal.greet("נועה"))
+print(buddy.greet("נועה"))
+</script>
+<script type="text/plain" class="expect">
+שלום רב, נועה. שמי מר בוט. כיצד אוכל לסייע?
+היי נועה! אני בוטי, מה קורה?
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: מונה טוקנים <span class="level mid">בינוני</span></h3>
+    <p>הוסיפו לסוכן תכונה <code>tokens_used</code> שמתחילה ב־0. בכל קריאה ל־<code>chat</code> היא גדלה במספר המילים בהודעה.
+      כתבו שיטה <code>report()</code> שמדפיסה כמה טוקנים נוצלו ומה העלות, לפי 0.01 ש"ח למילה.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+class Agent:
+    def __init__(self, name):
+        self.name = name
+        self.tokens_used = 0
+
+    def chat(self, message):
+        self.tokens_used = self.tokens_used + len(message.split())
+        return "קיבלתי"
+
+    def report(self):
+        cost = round(self.tokens_used * 0.01, 2)
+        print(f"{self.name}: נוצלו {self.tokens_used} טוקנים, עלות {cost} ש\"ח")
+
+bot = Agent("עוזרון")
+bot.chat("שלום לך")
+bot.chat("תסביר לי בבקשה מה זה לולאה")
+bot.report()
+</script>
+<script type="text/plain" class="expect">
+עוזרון: נוצלו 8 טוקנים, עלות 0.08 ש"ח
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: ירושה, סוכן מנומס <span class="level hard">אתגר</span></h3>
+    <p>מחלקה יכולה <b>לרשת</b> ממחלקה אחרת: <code>class PoliteAgent(Agent):</code> מקבלת את כל מה שיש ל־<code>Agent</code>, ויכולה לשנות שיטות.
+      צרו <code>PoliteAgent</code> שהשיטה <code>reply</code> שלו מוסיפה "בבקשה" ו"יום נעים!" לתשובה של <code>Agent</code> הרגיל.
+      רמז: <code>super().reply(message)</code> קורא לגרסה המקורית.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+class Agent:
+    def __init__(self, name):
+        self.name = name
+
+    def reply(self, message):
+        return f"קיבלתי: {message}"
+
+class PoliteAgent(Agent):
+    def reply(self, message):
+        basic = super().reply(message)
+        return f"בבקשה, {basic}. יום נעים!"
+
+for bot in [Agent("רגיל"), PoliteAgent("מנומס")]:
+    print(bot.name, "->", bot.reply("שלום"))
+</script>
+<script type="text/plain" class="expect">
+רגיל -> קיבלתי: שלום
+מנומס -> בבקשה, קיבלתי: שלום. יום נעים!
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 90 דקות, ואפשר לפצל לשני שיעורים. מחלקות הן הקפיצה המושגית הגדולה בקורס.</li>
+      <li><b>מטפורה שעובדת:</b> מחלקה היא "תבנית עוגיות", אובייקט הוא עוגייה. לכל עוגייה ציפוי משלה (תכונות), אבל כולן באותה צורה.</li>
+      <li><b><code>self</code>:</b> תלמידים שוכחים לכתוב <code>self</code> כפרמטר ראשון, או לכתוב <code>self.</code> לפני תכונה. הודעת השגיאה תהיה <code>TypeError</code> או <code>NameError</code>. קראו אותה יחד.</li>
+      <li><b>דוגמה 3:</b> עברו עליה לאט, צעד אחרי צעד, עם עט ונייר: מה ב־<code>observations</code> בכל סיבוב? למה בצעד 2 המודל המדומה כבר עונה?</li>
+      <li><b>חיבור לעולם ה־AI:</b> ספריות סוכנים אמיתיות בנויות בדיוק כך: מחלקת Agent, אוסף כלים, מודל, ולולאה עם מגבלת צעדים. אם התלמיד ירצה בעתיד לחבר מודל אמיתי, יחליף רק את <code>MockLLM</code>.</li>
+      <li><b>לפני שלב ג׳:</b> ודאו שהתלמיד מבין שיטות ו־<code>self</code>. בשיעור 12 הממשק כולו בנוי כמחלקה.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

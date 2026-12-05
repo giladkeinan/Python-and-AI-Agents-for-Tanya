@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 3 · תנאים: if / elif / else | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="3">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 3 מתוך 12 · שלב ב׳</span>
+    <h1>תנאים: <code>if</code> / <code>elif</code> / <code>else</code></h1>
+    <p class="lead">הצ'אטבוטים הראשונים בהיסטוריה עבדו לפי כללים: "אם המשתמש כתב X, ענה Y". היום נבנה צ'אטבוט כזה.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>לכתוב תנאי עם <code>if</code>, <code>elif</code> ו־<code>else</code>.</li>
+      <li>להשוות ערכים: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>.</li>
+      <li>לבדוק אם מילה מופיעה בטקסט עם <code>in</code>.</li>
+      <li>לחבר תנאים עם <code>and</code>, <code>or</code> ו־<code>not</code>.</li>
+      <li>להבין הזחה (רווחים בתחילת שורה) כחלק מהקוד.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p>תנאי שואל שאלה שהתשובה עליה היא <code>True</code> (אמת) או <code>False</code> (שקר).
+    אם התשובה אמת, מתבצעות השורות <b>המוזחות</b> מתחת ל־<code>if</code>. אחרת, פייתון ממשיך ל־<code>elif</code> (אחרת אם) הבא,
+    ואם אף תנאי לא התקיים, ל־<code>else</code> (אחרת).</p>
+  <p>בסוף שורת <code>if</code>, <code>elif</code> ו־<code>else</code> חייבים נקודתיים <code>:</code>.
+    השורות שבתוך הבלוק מוזחות ב־4 רווחים. ההזחה היא הדרך של פייתון לדעת מה שייך לתנאי.</p>
+  <div class="table-wrap"><table>
+    <tr><th>ביטוי</th><th>משמעות</th><th>דוגמה מעולם הסוכנים</th></tr>
+    <tr><td><code>==</code></td><td>שווה</td><td><code>msg == "שלום"</code></td></tr>
+    <tr><td><code>!=</code></td><td>שונה</td><td><code>role != "admin"</code></td></tr>
+    <tr><td><code>&gt;=</code></td><td>גדול או שווה</td><td><code>confidence &gt;= 0.8</code></td></tr>
+    <tr><td><code>in</code></td><td>מופיע בתוך</td><td><code>"מזג" in msg</code></td></tr>
+    <tr><td><code>and</code> / <code>or</code></td><td>וגם / או</td><td><code>is_admin and "מחק" in msg</code></td></tr>
+  </table></div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: הכלל הראשון</h3>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+msg = input("אתה: ")
+
+if msg == "שלום":
+    print("סוכן: שלום! איך אפשר לעזור?")
+else:
+    print("סוכן: אני מבין רק 'שלום' בינתיים...")
+</script>
+<script type="text/plain" class="stdin">
+שלום
+</script>
+<script type="text/plain" class="expect">
+אתה: שלום
+סוכן: שלום! איך אפשר לעזור?
+</script>
+  </div>
+
+  <h3>דוגמה 2: צ'אטבוט לפי מילות מפתח</h3>
+  <p><code>.strip()</code> מנקה רווחים מיותרים בקצוות. <code>in</code> מאפשר לזהות מילה בכל מקום במשפט.
+    הבוט בודק את הכללים לפי הסדר, ועונה לפי <b>הראשון</b> שמתקיים.</p>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+msg = input("אתה: ").strip()
+
+if "שלום" in msg or "היי" in msg:
+    answer = "שלום! אני עוזרון."
+elif "מזג" in msg:
+    answer = "אין לי חיבור לאינטרנט, אבל נראה לי שיום יפה :)"
+elif "שם" in msg:
+    answer = "קוראים לי עוזרון, צ'אטבוט לפי כללים."
+elif "תודה" in msg:
+    answer = "בשמחה!"
+else:
+    answer = "לא הבנתי. נסו לשאול על מזג האוויר או על השם שלי."
+
+print("עוזרון:", answer)
+</script>
+<script type="text/plain" class="stdin">
+מה מזג האוויר היום?
+</script>
+<script type="text/plain" class="expect">
+אתה: מה מזג האוויר היום?
+עוזרון: אין לי חיבור לאינטרנט, אבל נראה לי שיום יפה :)
+</script>
+  </div>
+
+  <h3>דוגמה 3: סף ביטחון</h3>
+  <p>סוכנים אמיתיים מחליטים מה לעשות לפי מידת הביטחון שלהם בתשובה. כאן הביטחון הוא מספר בין 0 ל־1.</p>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+confidence = float(input("ביטחון המודל (0 עד 1): "))
+
+if confidence >= 0.8:
+    print("עונה ישירות.")
+elif confidence >= 0.5:
+    print("עונה, ומוסיף: 'כדאי לבדוק את זה'.")
+else:
+    print("לא בטוח. מבקש מהמשתמש הבהרה.")
+</script>
+<script type="text/plain" class="stdin">
+0.65
+</script>
+<script type="text/plain" class="expect">
+ביטחון המודל (0 עד 1): 0.65
+עונה, ומוסיף: 'כדאי לבדוק את זה'.
+</script>
+  </div>
+
+  <h3>דוגמה 4: הרשאות עם <code>and</code> ו־<code>not</code></h3>
+  <p>סוכן שמבצע פעולות צריך לבדוק הרשאות. פעולת מחיקה מותרת רק למנהל.</p>
+  <div class="code" data-run data-title="דוגמה 4">
+<script type="text/plain">
+role = input("תפקיד (user/admin): ")
+request = input("בקשה: ")
+
+is_admin = role == "admin"
+
+if "מחק" in request and not is_admin:
+    print("סוכן: אין לך הרשאה למחוק. הבקשה נחסמה.")
+elif "מחק" in request and is_admin:
+    print("סוכן: מבצע מחיקה (בכאילו).")
+else:
+    print("סוכן: מבצע את הבקשה.")
+</script>
+<script type="text/plain" class="stdin">
+user
+מחק את כל הקבצים
+</script>
+<script type="text/plain" class="expect">
+תפקיד (user/admin): user
+בקשה: מחק את כל הקבצים
+סוכן: אין לך הרשאה למחוק. הבקשה נחסמה.
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: עוד כללים לבוט <span class="level easy">קל</span></h3>
+    <p>הוסיפו לבוט מדוגמה 2 שני כללים חדשים: אם יש בהודעה "בדיחה", הבוט מספר בדיחה קצרה.
+      אם יש "עזרה", הבוט מסביר על מה אפשר לשאול אותו.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+msg = input("אתה: ").strip()
+
+if "שלום" in msg or "היי" in msg:
+    answer = "שלום! אני עוזרון."
+elif "בדיחה" in msg:
+    answer = "למה הרובוט הלך לטיפול? היו לו יותר מדי באגים רגשיים."
+elif "עזרה" in msg:
+    answer = "אפשר לשאול אותי על השם שלי, על מזג האוויר, או לבקש בדיחה."
+elif "שם" in msg:
+    answer = "קוראים לי עוזרון."
+else:
+    answer = "לא הבנתי. כתבו 'עזרה'."
+
+print("עוזרון:", answer)
+</script>
+<script type="text/plain" class="stdin">
+ספר לי בדיחה
+</script>
+<script type="text/plain" class="expect">
+אתה: ספר לי בדיחה
+עוזרון: למה הרובוט הלך לטיפול? היו לו יותר מדי באגים רגשיים.
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: בדיקת temperature <span class="level mid">בינוני</span></h3>
+    <p>קלטו ערך temperature. אם הוא מחוץ לטווח 0 עד 2, הדפיסו הודעת שגיאה.
+      אחרת: עד 0.3 "תשובות ממוקדות", עד 1 "מאוזן", ומעל זה "יצירתי מאוד".</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+t = float(input("temperature: "))
+
+if t < 0 or t > 2:
+    print("שגיאה: הערך חייב להיות בין 0 ל-2")
+elif t <= 0.3:
+    print("תשובות ממוקדות")
+elif t <= 1:
+    print("מאוזן")
+else:
+    print("יצירתי מאוד")
+</script>
+<script type="text/plain" class="stdin">
+1.4
+</script>
+<script type="text/plain" class="expect">
+temperature: 1.4
+יצירתי מאוד
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: בוט באנגלית שלא רגיש לאותיות <span class="level mid">בינוני</span></h3>
+    <p>כתבו בוט שעונה ל־"hello" גם כשכותבים <code>Hello</code> או <code>HELLO</code>. רמז: <code>.lower()</code> הופך טקסט לאותיות קטנות.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+msg = input("You: ").strip().lower()
+
+if "hello" in msg or "hi" in msg:
+    print("Bot: Hello there!")
+elif "bye" in msg:
+    print("Bot: Goodbye!")
+else:
+    print("Bot: Sorry, I did not understand.")
+</script>
+<script type="text/plain" class="stdin">
+HELLO bot
+</script>
+<script type="text/plain" class="expect">
+You: HELLO bot
+Bot: Hello there!
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: נתב בקשות <span class="level hard">אתגר</span></h3>
+    <p>סוכן "נתב" מחליט לאיזה סוכן־משנה להעביר בקשה: אם יש בה מספרים וסימן <code>+</code> ← "סוכן חישובים";
+      אם יש "תרגם" ← "סוכן תרגום"; אם הבקשה ארוכה מ־40 תווים ← "סוכן סיכומים"; אחרת "סוכן כללי".
+      רמז: <code>len(msg)</code> מחזיר את אורך הטקסט.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+msg = input("בקשה: ").strip()
+
+if "+" in msg:
+    target = "סוכן חישובים"
+elif "תרגם" in msg:
+    target = "סוכן תרגום"
+elif len(msg) > 40:
+    target = "סוכן סיכומים"
+else:
+    target = "סוכן כללי"
+
+print(f"הנתב מעביר את הבקשה אל: {target}")
+</script>
+<script type="text/plain" class="stdin">
+כמה זה 12 + 30
+</script>
+<script type="text/plain" class="expect">
+בקשה: כמה זה 12 + 30
+הנתב מעביר את הבקשה אל: סוכן חישובים
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 60–75 דקות.</li>
+      <li><b>הזחה:</b> זו הפעם הראשונה שהתלמיד פוגש בלוקים. כדאי לשבור בכוונה את ההזחה ולראות יחד את <code>IndentationError</code>.</li>
+      <li><b><code>=</code> מול <code>==</code>:</b> הבלבול הנפוץ ביותר. <code>=</code> שם ערך במשתנה, <code>==</code> שואל אם שני דברים שווים.</li>
+      <li><b>סדר הכללים חשוב:</b> בדוגמה 2 נסו לכתוב "שלום, מה השם שלך?". הבוט יענה לפי "שלום" כי הכלל הזה ראשון. זו הזדמנות לדבר על עדיפויות.</li>
+      <li><b>חיבור לעולם ה־AI:</b> בוט כללים כמו ELIZA (1966) עבד כך. מודלי שפה מודרניים לא עובדים לפי כללים, אבל סוכנים עדיין משתמשים בתנאים כדי להחליט מה מותר ומה לעשות עם התשובה (דוגמאות 3 ו־4).</li>
+      <li><b>שיעורי בית מומלצים:</b> בוט כללים בנושא שהתלמיד אוהב (כדורגל, משחק מחשב), עם 5 כללים לפחות.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

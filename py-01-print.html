@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 1 · הסוכן אומר שלום: print | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="1">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 1 מתוך 12 · שלב א׳</span>
+    <h1>הסוכן אומר שלום: <code>print</code></h1>
+    <p class="lead">כל סוכן AI מתחיל ביכולת אחת פשוטה: להגיד משהו. היום נלמד את הסוכן שלנו לדבר.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>להריץ תוכנית פייתון ראשונה.</li>
+      <li>להדפיס טקסט למסך עם <code>print</code>.</li>
+      <li>להבין מה זו מחרוזת (טקסט במרכאות) ומה ההבדל בינה לבין מספר.</li>
+      <li>לכתוב הערות בקוד עם <code>#</code>.</li>
+      <li>להשתמש ב־<code>sep</code> וב־<code>end</code> כדי לשלוט בצורת ההדפסה.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p>תוכנית פייתון היא רשימה של הוראות שהמחשב מבצע מלמעלה למטה, שורה אחרי שורה.
+    ההוראה <code>print(...)</code> מדפיסה למסך את מה שבתוך הסוגריים.</p>
+  <p>טקסט כותבים בתוך מרכאות, כפולות <code>"..."</code> או בודדות <code>'...'</code>. טקסט כזה נקרא <b>מחרוזת</b> (string).
+    מספרים כותבים בלי מרכאות.</p>
+  <p>כשנותנים ל־<code>print</code> כמה דברים מופרדים בפסיקים, הוא מדפיס את כולם בשורה אחת עם רווח ביניהם.
+    כל <code>print</code> מסתיים בירידת שורה, אלא אם מבקשים אחרת עם <code>end</code>.</p>
+  <div class="tip">💡 שורה שמתחילה ב־<code>#</code> היא <b>הערה</b>: פייתון מתעלם ממנה. הערות נועדו לבני אדם, כדי להסביר את הקוד.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: הסוכן מציג את עצמו</h3>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+print("שלום! אני עוזרון, סוכן AI.")
+print("אני כאן כדי לעזור לך ללמוד פייתון.")
+</script>
+<script type="text/plain" class="expect">
+שלום! אני עוזרון, סוכן AI.
+אני כאן כדי לעזור לך ללמוד פייתון.
+</script>
+  </div>
+
+  <h3>דוגמה 2: כמה ערכים בשורה אחת</h3>
+  <p>מחרוזות ומספרים יחד. שימו לב: פייתון מוסיף רווח בין הערכים לבד.</p>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+print("שם הסוכן:", "עוזרון")
+print("גרסה:", 1.0)
+print("מספר הכלים שלי:", 3)
+print("שנה:", 2026, "| מצב:", "פעיל")
+</script>
+<script type="text/plain" class="expect">
+שם הסוכן: עוזרון
+גרסה: 1.0
+מספר הכלים שלי: 3
+שנה: 2026 | מצב: פעיל
+</script>
+  </div>
+
+  <h3>דוגמה 3: כרטיס פתיחה עם הערות</h3>
+  <p>הביטוי <code>"=" * 30</code> מכפיל את המחרוזת 30 פעמים. <code>print()</code> ריק מדפיס שורה ריקה,
+    ו־<code>\n</code> בתוך מחרוזת הוא ירידת שורה.</p>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+# כרטיס הפתיחה של הסוכן
+print("=" * 30)
+print("  עוזרון | מצב הדגמה")
+print("=" * 30)
+print()  # שורה ריקה
+print("מה אני יודע לעשות:\n- לענות על שאלות\n- לבחור כלי\n- לזכור את השיחה")
+</script>
+<script type="text/plain" class="expect">
+==============================
+  עוזרון | מצב הדגמה
+==============================
+
+מה אני יודע לעשות:
+- לענות על שאלות
+- לבחור כלי
+- לזכור את השיחה
+</script>
+  </div>
+
+  <h3>דוגמה 4: הסוכן "חושב" (<code>end</code> ו־<code>sep</code>)</h3>
+  <p><code>end="..."</code> קובע מה יודפס בסוף במקום ירידת שורה. <code>sep="..."</code> קובע מה יופיע בין הערכים במקום רווח.</p>
+  <div class="code" data-run data-title="דוגמה 4">
+<script type="text/plain">
+print("חושב", end="... ")
+print("פועל", end="... ")
+print("צופה", end="... ")
+print("סיימתי!")
+
+print("חשוב", "פעל", "צפה", sep=" -> ")
+</script>
+<script type="text/plain" class="expect">
+חושב... פועל... צופה... סיימתי!
+חשוב -> פעל -> צפה
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: הסוכן שלכם <span class="level easy">קל</span></h3>
+    <p>המציאו סוכן AI משלכם. כתבו תוכנית שמדפיסה שלוש שורות: את שם הסוכן, את התפקיד שלו, ומשפט ברכה.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון אפשרי">
+<script type="text/plain">
+print("שמי: שפית")
+print("התפקיד שלי: להציע מתכונים לפי מה שיש במקרר.")
+print("היי! מה נבשל היום?")
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: מצאו את הבאגים <span class="level easy">קל</span></h3>
+    <p>בקוד הבא יש שלוש טעויות. הריצו, קראו את הודעת השגיאה ותקנו.</p>
+    <div class="code" data-run data-title="קוד עם באגים">
+<script type="text/plain">
+Print("שלום, אני סוכן")
+print("אני יודע לחשב)
+print("מספר הכלים:" 3)
+</script>
+    </div>
+    <details class="solution"><summary></summary>
+      <p>1. <code>Print</code> צריך להיות באותיות קטנות: <code>print</code>. 2. חסרה מרכאה סוגרת. 3. חסר פסיק בין המחרוזת למספר.</p>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+print("שלום, אני סוכן")
+print("אני יודע לחשב")
+print("מספר הכלים:", 3)
+</script>
+<script type="text/plain" class="expect">
+שלום, אני סוכן
+אני יודע לחשב
+מספר הכלים: 3
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: כרטיס סטטוס <span class="level mid">בינוני</span></h3>
+    <p>הדפיסו כרטיס סטטוס לסוכן, עם מסגרת של כוכביות למעלה ולמטה (25 כוכביות, בעזרת <code>*</code>).
+      בתוך המסגרת: שם, מודל (<code>mock-1</code>), ומספר ההודעות שטופלו היום (מספר, לא מחרוזת).</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+print("*" * 25)
+print("סוכן:", "עוזרון")
+print("מודל:", "mock-1")
+print("הודעות היום:", 42)
+print("*" * 25)
+</script>
+<script type="text/plain" class="expect">
+*************************
+סוכן: עוזרון
+מודל: mock-1
+הודעות היום: 42
+*************************
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: צינור עיבוד <span class="level hard">אתגר</span></h3>
+    <p>בעזרת <code>print</code> <b>אחד</b> בלבד ו־<code>sep</code>, הדפיסו את השלבים של סוכן בשורה אחת:</p>
+    <p><code>קלט | חשיבה | בחירת כלי | פעולה | תשובה</code></p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+print("קלט", "חשיבה", "בחירת כלי", "פעולה", "תשובה", sep=" | ")
+</script>
+<script type="text/plain" class="expect">
+קלט | חשיבה | בחירת כלי | פעולה | תשובה
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 45–60 דקות. רוב הזמן על הרצה ושבירה מכוונת של קוד.</li>
+      <li><b>איפה מריצים:</b> בהתחלה מספיק כפתור ▶ בדף. כבר בשיעור הזה כדאי להראות גם IDLE: File ← New File, שמירה כ־<code>.py</code>, ו־F5 להרצה.</li>
+      <li><b>עברית בטרמינל:</b> בחלון cmd הישן של Windows עברית עלולה להופיע הפוכה. IDLE ו־VS Code מציגים אותה תקין. כדאי לדעת מראש כדי שזה לא יבלבל.</li>
+      <li><b>טעות נפוצה:</b> מרכאות "חכמות" (“ ”) שהועתקו מ־Word. פייתון דורש מרכאות ישרות.</li>
+      <li><b>הודעות שגיאה:</b> תרגיל 2 נועד ללמד שהודעת שגיאה היא חברה. קראו יחד את השורה האחרונה של ההודעה.</li>
+      <li><b>חיבור לעולם ה־AI:</b> "חשוב, פעל, צפה" (דוגמה 4) הוא המחזור שנבנה בשיעור 4. כדאי לזרוע את המונח כבר עכשיו.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

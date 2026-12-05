@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 9 · tkinter: חלון ותווית | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="9">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 9 מתוך 12 · שלב ג׳</span>
+    <h1>tkinter: חלון ותווית</h1>
+    <p class="lead">הסוכן שלנו חי עד עכשיו בטרמינל. מהיום הוא יקבל חלון משלו. נתחיל בצעד הראשון: חלון עם טקסט.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>לפתוח חלון עם <code>tk.Tk()</code> ולהבין את <code>mainloop()</code>.</li>
+      <li>לקבוע כותרת וגודל לחלון.</li>
+      <li>להוסיף תוויות (<code>Label</code>) עם גופן וצבעים, ולסדר אותן עם <code>pack</code>.</li>
+      <li>לשנות טקסט של תווית בזמן ריצה עם <code>config</code>, ולתזמן פעולה עם <code>after</code>.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><b>tkinter</b> היא ספרייה לבניית חלונות, והיא מגיעה עם פייתון. כל רכיב בחלון (טקסט, כפתור, שדה) נקרא <b>וידג'ט</b> (widget).</p>
+  <ol>
+    <li><code>root = tk.Tk()</code> יוצר את החלון הראשי.</li>
+    <li>יוצרים וידג'טים ואומרים לכל אחד באיזה חלון הוא נמצא: <code>tk.Label(root, text="...")</code>.</li>
+    <li><code>.pack()</code> מציב את הווידג'ט בחלון, אחד מתחת לשני. <code>pady</code> ו־<code>padx</code> מוסיפים רווח.</li>
+    <li><code>root.mainloop()</code> מציג את החלון ומחכה לאירועים (לחיצות, הקלדות) עד שסוגרים אותו. זו בעצם לולאה, כמו לולאת הצ'אט משיעור 4.</li>
+  </ol>
+  <div class="warn">⚠️ את קוד ה־tkinter מריצים <b>במחשב</b> (IDLE או VS Code), כי דפדפן לא יכול לפתוח חלונות של פייתון.
+    בדף מוצגת הדמיה של איך החלון ייראה.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: החלון הראשון</h3>
+  <div class="code" data-title="דוגמה 1 · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+root = tk.Tk()
+root.title("הסוכן שלי")
+root.geometry("360x160")   # רוחב x גובה, בפיקסלים
+
+label = tk.Label(root, text="שלום! אני עוזרון, סוכן AI.", font=("Arial", 16))
+label.pack(pady=50)
+
+root.mainloop()
+</script>
+  </div>
+  <div class="tkwin" style="max-width:360px">
+    <div class="tk-title"><span class="feather"></span><span class="name">הסוכן שלי</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="height:150px;display:grid;place-items:center">
+      <div class="tk-label" style="font-size:20px;font-family:Arial">שלום! אני עוזרון, סוכן AI.</div>
+    </div>
+  </div>
+  <p class="mock-caption">הדמיה: כך ייראה החלון</p>
+
+  <h3>דוגמה 2: כרטיס הצגה של הסוכן</h3>
+  <p>לכל תווית אפשר לקבוע צבע רקע (<code>bg</code>), צבע טקסט (<code>fg</code>) וגופן. <code>"bold"</code> מדגיש.
+    אם לא צריך לשנות את התווית אחר כך, אפשר ליצור אותה ולעשות לה <code>pack</code> באותה שורה.</p>
+  <div class="code" data-title="דוגמה 2 · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+BG = "#1e2230"
+
+root = tk.Tk()
+root.title("כרטיס סוכן")
+root.geometry("340x230")
+root.configure(bg=BG)
+
+tk.Label(root, text="עוזרון", font=("Arial", 24, "bold"), bg=BG, fg="white").pack(pady=(20, 4))
+tk.Label(root, text="סוכן AI לעזרה בשיעורי בית", font=("Arial", 12), bg=BG, fg="#b9bfd3").pack()
+tk.Label(root, text="מודל: mock-1  |  כלים: 3", font=("Arial", 11), bg=BG, fg="#82aaff").pack(pady=12)
+tk.Label(root, text="● מחובר", font=("Arial", 12, "bold"), bg=BG, fg="#4ade80").pack()
+
+root.mainloop()
+</script>
+  </div>
+  <div class="tkwin" style="max-width:340px">
+    <div class="tk-title"><span class="feather"></span><span class="name">כרטיס סוכן</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="background:#1e2230;text-align:center;padding:22px 10px 26px;font-family:Arial">
+      <div style="color:#fff;font-size:30px;font-weight:700">עוזרון</div>
+      <div style="color:#b9bfd3;font-size:15px">סוכן AI לעזרה בשיעורי בית</div>
+      <div style="color:#82aaff;font-size:14px;margin:14px 0;direction:rtl">מודל: mock-1 &nbsp;|&nbsp; כלים: 3</div>
+      <div style="color:#4ade80;font-size:15px;font-weight:700">● מחובר</div>
+    </div>
+  </div>
+  <p class="mock-caption">הדמיה: כרטיס הסוכן</p>
+
+  <h3>דוגמה 3: הסוכן עולה לאוויר (<code>config</code> ו־<code>after</code>)</h3>
+  <p><code>label.config(text="...")</code> משנה את הטקסט של תווית קיימת. <code>root.after(1000, f, x)</code> אומר ל־tkinter:
+    "בעוד 1000 אלפיות שנייה (שנייה אחת), הפעל את <code>f(x)</code>". אסור להשתמש כאן ב־<code>time.sleep</code>: הוא מקפיא את החלון.</p>
+  <div class="code" data-title="דוגמה 3 · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+steps = ["מתחבר למודל...", "טוען כלים...", "קורא את הזיכרון...", "מוכן! שאלו אותי משהו."]
+
+root = tk.Tk()
+root.title("עוזרון עולה")
+root.geometry("360x140")
+
+status = tk.Label(root, text="", font=("Arial", 15))
+status.pack(pady=45)
+
+def show_step(i):
+    status.config(text=steps[i])
+    if i < len(steps) - 1:
+        root.after(1000, show_step, i + 1)
+    else:
+        status.config(fg="green")
+
+show_step(0)
+root.mainloop()
+</script>
+  </div>
+  <div class="tkwin" style="max-width:360px">
+    <div class="tk-title"><span class="feather"></span><span class="name">עוזרון עולה</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="height:130px;display:grid;place-items:center">
+      <div class="tk-label" id="boot" style="font-size:19px;font-family:Arial">מתחבר למודל...</div>
+    </div>
+  </div>
+  <p class="mock-caption">הדמיה חיה: <button type="button" class="tk-button" id="boot-btn" style="direction:rtl">▶ הפעל שוב</button></p>
+  <script>
+    (function () {
+      var steps = ["מתחבר למודל...", "טוען כלים...", "קורא את הזיכרון...", "מוכן! שאלו אותי משהו."];
+      var lab = document.getElementById("boot"), timer = null;
+      function show(i) {
+        lab.textContent = steps[i];
+        lab.style.color = i === steps.length - 1 ? "green" : "";
+        if (i < steps.length - 1) timer = setTimeout(function () { show(i + 1); }, 1000);
+      }
+      document.getElementById("boot-btn").addEventListener("click", function () { clearTimeout(timer); show(0); });
+      show(0);
+    })();
+  </script>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: החלון של הסוכן שלכם <span class="level easy">קל</span></h3>
+    <p>פתחו חלון בשם הסוכן שהמצאתם בשיעור 1, בגודל 400 על 200. בתוכו שתי תוויות: שם הסוכן בגופן גדול, ומתחתיה התפקיד שלו בגופן קטן ובצבע אפור.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="פתרון · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+root = tk.Tk()
+root.title("שפית")
+root.geometry("400x200")
+
+tk.Label(root, text="שפית", font=("Arial", 26, "bold")).pack(pady=(45, 5))
+tk.Label(root, text="מציעה מתכונים לפי מה שיש במקרר", font=("Arial", 12), fg="gray").pack()
+
+root.mainloop()
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: טבלת פרטים עם <code>grid</code> <span class="level mid">בינוני</span></h3>
+    <p>במקום <code>pack</code> אפשר לסדר וידג'טים בטבלה עם <code>.grid(row=..., column=...)</code>.
+      בנו טבלה של פרטי הסוכן: שם, מודל, מספר כלים וסטטוס. הכותרות ("שם:") מודגשות ובצד ימין (עמודה 1), והערכים משמאלן (עמודה 0).
+      <code>sticky="e"</code> מצמיד לימין, ו־<code>sticky="w"</code> לשמאל.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="פתרון · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+info = {"שם:": "עוזרון", "מודל:": "mock-1", "כלים:": "3", "סטטוס:": "מחובר"}
+
+root = tk.Tk()
+root.title("פרטי סוכן")
+
+row = 0
+for key, value in info.items():
+    tk.Label(root, text=key, font=("Arial", 13, "bold")).grid(row=row, column=1, sticky="e", padx=10, pady=4)
+    tk.Label(root, text=value, font=("Arial", 13)).grid(row=row, column=0, sticky="e", padx=10, pady=4)
+    row = row + 1
+
+root.mainloop()
+</script>
+      </div>
+      <div class="tkwin" style="max-width:260px">
+        <div class="tk-title"><span class="feather"></span><span class="name">פרטי סוכן</span><span class="ctrl"><span>✕</span></span></div>
+        <div class="tk-body" style="direction:rtl;font-family:Arial;font-size:16px">
+          <div style="display:grid;grid-template-columns:auto auto;gap:6px 20px;justify-content:center">
+            <b>שם:</b><span>עוזרון</span><b>מודל:</b><span>mock-1</span><b>כלים:</b><span>3</span><b>סטטוס:</b><span>מחובר</span>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: הסוכן חושב <span class="level hard">אתגר</span></h3>
+    <p>צרו תווית שמציגה אנימציה של "חושב" עם נקודות: <code>חושב.</code> ← <code>חושב..</code> ← <code>חושב...</code>, וחוזר חלילה,
+      חצי שנייה לכל שלב. אחרי 9 שלבים התווית מציגה <code>הנה התשובה!</code> בירוק.
+      רמז: <code>"." * n</code>, ו־<code>%</code> (שארית) כדי לחזור מ־3 ל־1.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="פתרון · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+root = tk.Tk()
+root.title("עוזרון")
+root.geometry("300x120")
+
+label = tk.Label(root, text="", font=("Arial", 18))
+label.pack(pady=40)
+
+def tick(step):
+    if step == 9:
+        label.config(text="הנה התשובה!", fg="green")
+        return
+    dots = step % 3 + 1
+    label.config(text="חושב" + "." * dots)
+    root.after(500, tick, step + 1)
+
+tick(0)
+root.mainloop()
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 45–60 דקות. שיעור קליל, שנותן תחושת הצלחה מהירה אחרי המחלקות.</li>
+      <li><b>הרצה:</b> ב־IDLE: F5. אם החלון "לא נפתח", חפשו אותו מאחורי חלונות אחרים. בלי <code>mainloop()</code> החלון נסגר מיד, או לא מופיע בכלל.</li>
+      <li><b>macOS:</b> הפייתון של python.org כולל tkinter תקין. בגרסאות ישנות של הפייתון המובנה במק, tkinter עלול להיראות לא טוב.</li>
+      <li><b>עברית:</b> תוויות מציגות עברית תקין. אימוג'י בתוך tkinter עלולים להופיע כריבוע, ולכן הקוד בקורס משתמש בסימנים פשוטים כמו ●.</li>
+      <li><b>חיבור לשיעורים קודמים:</b> <code>mainloop</code> היא לולאה שמחכה לאירועים, כמו <code>while True</code> עם <code>input</code>. <code>after</code> הוא הדרך לעשות משהו "אחר כך" בלי לעצור את הלולאה.</li>
+      <li><b>שאלה לדיון:</b> למה <code>time.sleep(1)</code> מקפיא את החלון? (כי בזמן השינה <code>mainloop</code> לא רצה, ואף אחד לא מצייר את החלון.)</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

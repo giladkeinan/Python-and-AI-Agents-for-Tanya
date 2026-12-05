@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 4 · לולאות: while ו־for | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="4">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 4 מתוך 12 · שלב ב׳</span>
+    <h1>לולאות: <code>while</code> ו־<code>for</code></h1>
+    <p class="lead">הסוד של כל סוכן AI הוא לולאה: <b>חשוב ← פעל ← צפה</b>, ושוב, עד שהמשימה הושלמה. היום נבנה את הלולאה הזו.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>לחזור על פעולה עם <code>while</code> כל עוד תנאי מתקיים.</li>
+      <li>לעצור לולאה עם <code>break</code>.</li>
+      <li>לעבור על טווח מספרים עם <code>for</code> ו־<code>range</code>.</li>
+      <li>לעבור על מילים במשפט עם <code>for</code>.</li>
+      <li>להבין ולממש את לולאת הסוכן "חשוב, פעל, צפה".</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><code>while תנאי:</code> מבצעת את הבלוק שוב ושוב, כל עוד התנאי אמת. <code>while True:</code> היא לולאה "אינסופית",
+    ויוצאים ממנה עם <code>break</code>. כך בנוי כל צ'אטבוט: מקבל הודעה, עונה, ומחכה להודעה הבאה, עד שהמשתמש נפרד.</p>
+  <p><code>for x in ...:</code> עוברת על רצף של פריטים, פריט אחד בכל סיבוב. <code>range(1, 4)</code> מייצר את המספרים 1, 2, 3
+    (המספר האחרון <b>לא</b> כלול).</p>
+  <div class="tip">🔁 <b>לולאת סוכן:</b> סוכן AI מקבל מטרה. בכל צעד הוא <b>חושב</b> (מה לעשות עכשיו?), <b>פועל</b> (מפעיל כלי)
+    ו<b>צופה</b> (מה יצא?). לפי התצפית הוא מחליט אם להמשיך. תמיד כדאי להגביל את מספר הצעדים, כדי שהסוכן לא ירוץ לנצח.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: לולאת צ'אט</h3>
+  <p>התשובות בתיבת הקלט נשלחות לבוט אחת אחרי השנייה.</p>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+print("עוזרון: היי! כתבו 'ביי' כדי לסיים.")
+
+while True:
+    msg = input("אתה: ").strip()
+    if msg == "ביי":
+        print("עוזרון: להתראות!")
+        break
+    print("עוזרון: קיבלתי:", msg)
+</script>
+<script type="text/plain" class="stdin">
+שלום
+מה נשמע?
+ביי
+</script>
+<script type="text/plain" class="expect">
+עוזרון: היי! כתבו 'ביי' כדי לסיים.
+אתה: שלום
+עוזרון: קיבלתי: שלום
+אתה: מה נשמע?
+עוזרון: קיבלתי: מה נשמע?
+אתה: ביי
+עוזרון: להתראות!
+</script>
+  </div>
+
+  <h3>דוגמה 2: ניסיונות חוזרים עם <code>for</code></h3>
+  <p>כשסוכן פונה לשירות חיצוני, לפעמים הפנייה נכשלת. מקובל לנסות שוב מספר מוגבל של פעמים. כאן ההצלחה מגיעה בניסיון השלישי.</p>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+success_on = 3   # בכאילו: השירות יענה רק בניסיון השלישי
+
+for attempt in range(1, 6):
+    print(f"ניסיון {attempt}: פונה למודל...")
+    if attempt == success_on:
+        print("התקבלה תשובה!")
+        break
+    print("  אין תשובה, מנסה שוב.")
+</script>
+<script type="text/plain" class="expect">
+ניסיון 1: פונה למודל...
+  אין תשובה, מנסה שוב.
+ניסיון 2: פונה למודל...
+  אין תשובה, מנסה שוב.
+ניסיון 3: פונה למודל...
+התקבלה תשובה!
+</script>
+  </div>
+
+  <h3>דוגמה 3: "חשוב, פעל, צפה": סוכן שמנחש מספר</h3>
+  <p>הסביבה מסתירה מספר סודי בין 1 ל־100. בכל צעד הסוכן <b>חושב</b> (בוחר את האמצע), <b>פועל</b> (מנחש)
+    ו<b>צופה</b> (גבוה מדי? נמוך מדי?). לפי התצפית הוא מצמצם את הטווח. <code>//</code> הוא חילוק שמעגל כלפי מטה.</p>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+secret = 37          # הסביבה: הסוכן לא "רואה" את המספר הזה
+low, high = 1, 100   # מה שהסוכן יודע
+max_steps = 10
+
+for step in range(1, max_steps + 1):
+    # חשוב
+    guess = (low + high) // 2
+    print(f"צעד {step}")
+    print(f"  חשיבה: האמצע בין {low} ל-{high} הוא {guess}")
+    # פעל
+    print(f"  פעולה: מנחש {guess}")
+    # צפה
+    if guess == secret:
+        print("  תצפית: בדיוק! המשימה הושלמה.")
+        break
+    elif guess > secret:
+        print("  תצפית: גבוה מדי")
+        high = guess - 1
+    else:
+        print("  תצפית: נמוך מדי")
+        low = guess + 1
+</script>
+<script type="text/plain" class="expect">
+צעד 1
+  חשיבה: האמצע בין 1 ל-100 הוא 50
+  פעולה: מנחש 50
+  תצפית: גבוה מדי
+צעד 2
+  חשיבה: האמצע בין 1 ל-49 הוא 25
+  פעולה: מנחש 25
+  תצפית: נמוך מדי
+צעד 3
+  חשיבה: האמצע בין 26 ל-49 הוא 37
+  פעולה: מנחש 37
+  תצפית: בדיוק! המשימה הושלמה.
+</script>
+  </div>
+
+  <h3>דוגמה 4: "הזרמת" תשובה מילה אחרי מילה</h3>
+  <p>צ'אטבוטים מציגים את התשובה בהדרגה. <code>.split()</code> מפרק משפט למילים, והלולאה עוברת עליהן.</p>
+  <div class="code" data-run data-title="דוגמה 4">
+<script type="text/plain">
+answer = "לולאה היא הלב של כל סוכן"
+count = 0
+
+for word in answer.split():
+    print(word, end=" ")
+    count = count + 1
+
+print()
+print(f"(נשלחו {count} מילים)")
+</script>
+<script type="text/plain" class="expect">
+לולאה היא הלב של כל סוכן
+(נשלחו 6 מילים)
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: ספירה לאחור <span class="level easy">קל</span></h3>
+    <p>הסוכן "מתחמם" לפני שהוא עולה לאוויר. הדפיסו <code>מתחיל בעוד 5...</code> עד <code>מתחיל בעוד 1...</code>, ואז <code>הסוכן באוויר!</code>.
+      רמז: <code>range(5, 0, -1)</code> סופר לאחור.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+for i in range(5, 0, -1):
+    print(f"מתחיל בעוד {i}...")
+print("הסוכן באוויר!")
+</script>
+<script type="text/plain" class="expect">
+מתחיל בעוד 5...
+מתחיל בעוד 4...
+מתחיל בעוד 3...
+מתחיל בעוד 2...
+מתחיל בעוד 1...
+הסוכן באוויר!
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: מכסת הודעות <span class="level mid">בינוני</span></h3>
+    <p>שנו את לולאת הצ'אט מדוגמה 1 כך שתספור הודעות. אחרי 3 הודעות הבוט אומר "הגעת למכסה היומית" ומסיים, גם בלי "ביי".
+      בכל תשובה הבוט מציין את מספר ההודעה.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+limit = 3
+count = 0
+
+while True:
+    msg = input("אתה: ").strip()
+    if msg == "ביי":
+        print("עוזרון: להתראות!")
+        break
+    count = count + 1
+    print(f"עוזרון: הודעה {count}: {msg}")
+    if count == limit:
+        print("עוזרון: הגעת למכסה היומית. נתראה מחר!")
+        break
+</script>
+<script type="text/plain" class="stdin">
+אחת
+שתיים
+שלוש
+ארבע
+</script>
+<script type="text/plain" class="expect">
+אתה: אחת
+עוזרון: הודעה 1: אחת
+אתה: שתיים
+עוזרון: הודעה 2: שתיים
+אתה: שלוש
+עוזרון: הודעה 3: שלוש
+עוזרון: הגעת למכסה היומית. נתראה מחר!
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: תקציב טוקנים <span class="level mid">בינוני</span></h3>
+    <p>לסוכן יש תקציב של 100 טוקנים, וכל צעד עולה 30. כתבו לולאת <code>while</code> שמדפיסה בכל צעד את מספר הצעד ואת היתרה,
+      ונעצרת כשאין מספיק טוקנים לצעד נוסף. בסוף הדפיסו כמה צעדים בוצעו.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+budget = 100
+cost = 30
+steps = 0
+
+while budget >= cost:
+    budget = budget - cost
+    steps = steps + 1
+    print(f"צעד {steps}: נשארו {budget} טוקנים")
+
+print(f"הסוכן עצר אחרי {steps} צעדים.")
+</script>
+<script type="text/plain" class="expect">
+צעד 1: נשארו 70 טוקנים
+צעד 2: נשארו 40 טוקנים
+צעד 3: נשארו 10 טוקנים
+הסוכן עצר אחרי 3 צעדים.
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: סוכן ניווט <span class="level hard">אתגר</span></h3>
+    <p>סוכן נמצא במשבצת 0 על ציר, והיעד במשבצת 7. בכל צעד הוא <b>חושב</b> לאיזה כיוון ללכת, <b>פועל</b> (זז 2 משבצות לכיוון היעד, או 1 אם נשארה רק משבצת אחת)
+      ו<b>צופה</b> (מדפיס איפה הוא עכשיו). הגבילו ל־10 צעדים. אחר כך נסו גם יעד 6.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+position = 0
+goal = 7
+
+for step in range(1, 11):
+    distance = goal - position
+    if distance == 0:
+        print("הגעתי ליעד!")
+        break
+    # חשוב
+    if distance >= 2:
+        move = 2
+    else:
+        move = 1
+    # פעל
+    position = position + move
+    # צפה
+    print(f"צעד {step}: זזתי {move}, אני במשבצת {position}")
+</script>
+<script type="text/plain" class="expect">
+צעד 1: זזתי 2, אני במשבצת 2
+צעד 2: זזתי 2, אני במשבצת 4
+צעד 3: זזתי 2, אני במשבצת 6
+צעד 4: זזתי 1, אני במשבצת 7
+הגעתי ליעד!
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 75 דקות. זה שיעור מרכזי. אם צריך, פצלו לשניים: <code>while</code> וצ'אט, ואחר כך <code>for</code> ולולאת הסוכן.</li>
+      <li><b>לולאה אינסופית:</b> בדף, כשנגמר הקלט מופיעה הודעה מסודרת. במחשב, Ctrl+C עוצר תוכנית תקועה. כדאי ללמד את זה מוקדם.</li>
+      <li><b>מעקב ידני:</b> בדוגמה 3, מלאו יחד טבלה של low, high ו־guess בכל צעד, על דף. זה בונה הבנה של מצב שמשתנה בתוך לולאה.</li>
+      <li><b>חיבור לעולם ה־AI:</b> התבנית "חשוב, פעל, צפה" (מכונה גם ReAct) היא הבסיס לסוכנים אמיתיים. ההבדל היחיד הוא שאצלם ה"חשיבה" נעשית בידי מודל שפה, ואצלנו בידי חוק פשוט.</li>
+      <li><b>שאלה לדיון:</b> למה חשוב <code>max_steps</code>? מה יקרה לסוכן אמיתי שלא מגבילים אותו (עלות, לולאה אינסופית)?</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

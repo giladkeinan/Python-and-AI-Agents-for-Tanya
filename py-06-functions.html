@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 6 · פונקציות | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="6">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 6 מתוך 12 · שלב ב׳</span>
+    <h1>פונקציות: הכלים של הסוכן</h1>
+    <p class="lead">סוכן AI אמיתי לא יודע הכול. הוא יודע <b>לבחור כלי</b>: מחשבון, חיפוש, מזג אוויר. בפייתון, כל כלי כזה הוא פונקציה.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>להגדיר פונקציה עם <code>def</code> ולקרוא לה.</li>
+      <li>להעביר לפונקציה פרמטרים, כולל ערכי ברירת מחדל.</li>
+      <li>להחזיר תוצאה עם <code>return</code> (ולהבין את ההבדל מ־<code>print</code>).</li>
+      <li>לבנות סוכן שבוחר כלי לפי השאלה, מפעיל אותו ומשתמש בתוצאה.</li>
+      <li>לשמור פונקציות במילון כ"ארגז כלים".</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><b>פונקציה</b> היא קטע קוד עם שם, שאפשר להפעיל שוב ושוב. מגדירים אותה עם <code>def שם(פרמטרים):</code> ובלוק מוזח.
+    הפונקציה לא רצה עד שקוראים לה: <code>greet("דנה")</code>.</p>
+  <p><code>return</code> מחזיר ערך למי שקרא לפונקציה, ומסיים אותה. <code>print</code> רק מציג על המסך.
+    כלי של סוכן צריך <b>להחזיר</b> תוצאה, כדי שהסוכן יוכל להשתמש בה בהמשך.</p>
+  <div class="tip">🛠️ <b>איך סוכן משתמש בכלים:</b> 1) מקבל שאלה. 2) <b>חושב</b>: איזה כלי מתאים? 3) <b>פועל</b>: קורא לפונקציה של הכלי.
+    4) <b>צופה</b>: מקבל את מה שהכלי החזיר. 5) מנסח תשובה. אצל סוכנים אמיתיים מודל השפה בוחר את הכלי. אצלנו פונקציה פשוטה בשם <code>choose_tool</code> עושה את זה.</div>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>דוגמה 1: פונקציה ראשונה</h3>
+  <div class="code" data-run data-title="דוגמה 1">
+<script type="text/plain">
+def greet(name):
+    return f"שלום {name}, אני עוזרון!"
+
+print(greet("דנה"))
+print(greet("יוסי"))
+
+message = greet("נועה")      # שומרים את מה שהוחזר
+print(len(message), "תווים")
+</script>
+<script type="text/plain" class="expect">
+שלום דנה, אני עוזרון!
+שלום יוסי, אני עוזרון!
+22 תווים
+</script>
+  </div>
+
+  <h3>דוגמה 2: פרמטר עם ברירת מחדל</h3>
+  <p>אם לא מעבירים את <code>style</code>, הוא מקבל את הערך <code>"רגיל"</code>.</p>
+  <div class="code" data-run data-title="דוגמה 2">
+<script type="text/plain">
+def format_reply(text, style="רגיל"):
+    if style == "נלהב":
+        return text + " איזה כיף!!"
+    elif style == "רשמי":
+        return "בכבוד רב, " + text
+    return text
+
+answer = "המשימה הושלמה."
+print(format_reply(answer))
+print(format_reply(answer, "נלהב"))
+print(format_reply(answer, style="רשמי"))
+</script>
+<script type="text/plain" class="expect">
+המשימה הושלמה.
+המשימה הושלמה. איזה כיף!!
+בכבוד רב, המשימה הושלמה.
+</script>
+  </div>
+
+  <h3>דוגמה 3: סוכן שבוחר כלי</h3>
+  <p>שלושה כלים, פונקציה שבוחרת ביניהם, והסוכן שמחבר הכול. <code>word.isdigit()</code> בודק אם מילה היא מספר.
+    <code>None</code> פירושו "כלום": אין כלי מתאים.</p>
+  <div class="code" data-run data-title="דוגמה 3">
+<script type="text/plain">
+# ----- הכלים -----
+def calculator(question):
+    numbers = []
+    for word in question.split():
+        if word.isdigit():
+            numbers.append(int(word))
+    if len(numbers) < 2:
+        return "צריך שני מספרים"
+    if "*" in question:
+        return numbers[0] * numbers[1]
+    return numbers[0] + numbers[1]
+
+def weather(question):
+    data = {"תל אביב": "28 מעלות ושמש", "ירושלים": "21 מעלות ורוח", "חיפה": "25 מעלות ולח"}
+    for city in data:
+        if city in question:
+            return data[city]
+    return "לא מכיר את העיר הזו"
+
+def clock(question):
+    return "10:30 (שעון מדומה)"
+
+# ----- המוח: בחירת כלי -----
+def choose_tool(question):
+    if "+" in question or "*" in question:
+        return "calculator"
+    elif "מזג" in question:
+        return "weather"
+    elif "שעה" in question:
+        return "clock"
+    return None
+
+# ----- הסוכן -----
+def agent(question):
+    tool = choose_tool(question)                        # חשוב
+    print(f"  [חשיבה] הכלי המתאים: {tool}")
+    if tool == "calculator":                            # פעל
+        result = calculator(question)
+    elif tool == "weather":
+        result = weather(question)
+    elif tool == "clock":
+        result = clock(question)
+    else:
+        return "אין לי כלי מתאים לשאלה הזו."
+    print(f"  [תצפית] הכלי החזיר: {result}")              # צפה
+    return f"התשובה: {result}"
+
+for q in ["כמה זה 12 + 30", "מה מזג האוויר בחיפה?", "מה השעה?", "מי ניצח במונדיאל?"]:
+    print("שאלה:", q)
+    print(agent(q))
+</script>
+<script type="text/plain" class="expect">
+שאלה: כמה זה 12 + 30
+  [חשיבה] הכלי המתאים: calculator
+  [תצפית] הכלי החזיר: 42
+התשובה: 42
+שאלה: מה מזג האוויר בחיפה?
+  [חשיבה] הכלי המתאים: weather
+  [תצפית] הכלי החזיר: 25 מעלות ולח
+התשובה: 25 מעלות ולח
+שאלה: מה השעה?
+  [חשיבה] הכלי המתאים: clock
+  [תצפית] הכלי החזיר: 10:30 (שעון מדומה)
+התשובה: 10:30 (שעון מדומה)
+שאלה: מי ניצח במונדיאל?
+  [חשיבה] הכלי המתאים: None
+אין לי כלי מתאים לשאלה הזו.
+</script>
+  </div>
+
+  <h3>דוגמה 4: ארגז כלים במילון</h3>
+  <p>פונקציה היא ערך כמו כל ערך אחר, ולכן אפשר לשמור אותה במילון. <code>TOOLS[name]</code> מחזיר את הפונקציה,
+    והסוגריים אחריה מפעילים אותה. כך מוסיפים כלי חדש בשורה אחת, בלי לגעת בלוגיקה של הסוכן.</p>
+  <div class="code" data-run data-title="דוגמה 4">
+<script type="text/plain">
+def word_count(text):
+    return len(text.split())
+
+def char_count(text):
+    return len(text)
+
+def first_word(text):
+    return text.split()[0]
+
+TOOLS = {"ספירת מילים": word_count, "ספירת תווים": char_count, "מילה ראשונה": first_word}
+
+text = "סוכנים משתמשים בכלים כדי לפעול בעולם"
+for name in TOOLS:
+    tool = TOOLS[name]
+    print(f"{name}: {tool(text)}")
+
+choice = input("איזה כלי להפעיל? ")
+if choice in TOOLS:
+    print("תוצאה:", TOOLS[choice](text))
+else:
+    print("אין כלי כזה. הכלים הם:", ", ".join(TOOLS))
+</script>
+<script type="text/plain" class="stdin">
+מילה ראשונה
+</script>
+<script type="text/plain" class="expect">
+ספירת מילים: 6
+ספירת תווים: 36
+מילה ראשונה: סוכנים
+איזה כלי להפעיל? מילה ראשונה
+תוצאה: סוכנים
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: מעריך טוקנים <span class="level easy">קל</span></h3>
+    <p>כתבו פונקציה <code>estimate_tokens(text)</code> שמחזירה הערכה של מספר הטוקנים: מספר המילים כפול 1.3, מעוגל.
+      בדקו אותה על שני משפטים שונים.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+def estimate_tokens(text):
+    words = len(text.split())
+    return round(words * 1.3)
+
+print(estimate_tokens("שלום עולם"))
+print(estimate_tokens("סוכן AI בוחר כלי ומפעיל אותו כדי לענות על שאלה"))
+</script>
+<script type="text/plain" class="expect">
+3
+13
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: כלי תרגום <span class="level mid">בינוני</span></h3>
+    <p>כתבו כלי <code>translate(question)</code> שמתרגם לאנגלית כל מילה שהוא מכיר מתוך מילון קטן, ומשאיר את השאר כמו שהן.
+      עדכנו את <code>choose_tool</code> כך שיבחר בו כשמופיעה המילה "תרגם".</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+def translate(question):
+    words = {"שלום": "hello", "סוכן": "agent", "כלי": "tool", "חכם": "smart"}
+    result = []
+    for word in question.replace("תרגם:", "").split():
+        result.append(words.get(word, word))
+    return " ".join(result)
+
+def choose_tool(question):
+    if "תרגם" in question:
+        return "translate"
+    return None
+
+q = "תרגם: שלום סוכן חכם"
+if choose_tool(q) == "translate":
+    print(translate(q))
+</script>
+<script type="text/plain" class="expect">
+hello agent smart
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: בונה הודעות <span class="level mid">בינוני</span></h3>
+    <p>כתבו פונקציה <code>make_message(role, content)</code> שמחזירה מילון בפורמט של שיעור 5.
+      אם ה־role אינו אחד מ־system, user ו־assistant, היא מחזירה <code>None</code>. בנו בעזרתה רשימת הודעות והדפיסו אותה.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+def make_message(role, content):
+    if role not in ["system", "user", "assistant"]:
+        return None
+    return {"role": role, "content": content}
+
+messages = []
+for role, text in [("system", "אתה עוזר."), ("user", "היי"), ("robot", "???"), ("assistant", "שלום!")]:
+    msg = make_message(role, text)
+    if msg is None:
+        print("נדחתה הודעה עם role לא חוקי:", role)
+    else:
+        messages.append(msg)
+
+print(len(messages), "הודעות תקינות")
+for m in messages:
+    print(m)
+</script>
+<script type="text/plain" class="expect">
+נדחתה הודעה עם role לא חוקי: robot
+3 הודעות תקינות
+{'role': 'system', 'content': 'אתה עוזר.'}
+{'role': 'user', 'content': 'היי'}
+{'role': 'assistant', 'content': 'שלום!'}
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: בחירת כלי לפי מילות מפתח <span class="level hard">אתגר</span></h3>
+    <p>במקום שרשרת <code>if</code>, בנו מילון שבו לכל כלי יש רשימת מילות מפתח ופונקציה.
+      <code>choose_tool</code> עוברת על המילון ומחזירה את שם הכלי הראשון שאחת ממילות המפתח שלו מופיעה בשאלה.
+      הסוכן מפעיל את הפונקציה של הכלי שנבחר.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-run data-title="פתרון">
+<script type="text/plain">
+def weather(q):
+    return "שמש, 27 מעלות (מדומה)"
+
+def jokes(q):
+    return "מה אומר סוכן AI כשהוא עייף? אני צריך ריסטארט."
+
+def news(q):
+    return "אין חדשות: אני סוכן לא מחובר :)"
+
+TOOLS = {
+    "weather": {"keywords": ["מזג", "גשם", "חם"], "func": weather},
+    "jokes":   {"keywords": ["בדיחה", "צחוק"], "func": jokes},
+    "news":    {"keywords": ["חדשות", "מה קרה"], "func": news},
+}
+
+def choose_tool(question):
+    for name, tool in TOOLS.items():
+        for keyword in tool["keywords"]:
+            if keyword in question:
+                return name
+    return None
+
+def agent(question):
+    name = choose_tool(question)
+    if name is None:
+        return "לא מצאתי כלי מתאים."
+    return f"({name}) " + TOOLS[name]["func"](question)
+
+print(agent("יהיה גשם מחר?"))
+print(agent("ספר בדיחה"))
+print(agent("מה המתכון לעוגה?"))
+</script>
+<script type="text/plain" class="expect">
+(weather) שמש, 27 מעלות (מדומה)
+(jokes) מה אומר סוכן AI כשהוא עייף? אני צריך ריסטארט.
+לא מצאתי כלי מתאים.
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 90 דקות. דוגמה 3 ארוכה. כדאי לבנות אותה יחד בהדרגה: קודם כלי אחד, אחר כך <code>choose_tool</code>, ורק בסוף <code>agent</code>.</li>
+      <li><b><code>return</code> מול <code>print</code>:</b> כתבו פונקציה שרק מדפיסה, ונסו לשמור את התוצאה שלה במשתנה. יתקבל <code>None</code>. זה רגע של הבנה.</li>
+      <li><b>חיבור לעולם ה־AI:</b> ב־API של מודלי שפה מגדירים לכל כלי שם, תיאור ופרמטרים, והמודל מחליט מתי לקרוא לו. המבנה של תרגיל 4 קרוב מאוד לזה.</li>
+      <li><b>דוגמה 4, פונקציה כערך:</b> מושג מתקדם יחסית. מספיק שהתלמיד יבין ש־<code>TOOLS[name]</code> הוא הפונקציה, ו־<code>()</code> מפעיל אותה.</li>
+      <li><b>שיעורי בית:</b> להוסיף לסוכן מדוגמה 3 כלי רביעי לבחירת התלמיד (המרת מטבע, ממיר יחידות, מגריל מספר).</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+</body>
+</html>

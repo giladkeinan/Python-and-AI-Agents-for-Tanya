@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 12 · tkinter: ממשק סוכן מלא | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="12">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 12 מתוך 12 · שלב ג׳ · פרויקט סיום</span>
+    <h1>tkinter: ממשק סוכן מלא</h1>
+    <p class="lead">פרויקט הסיום: אפליקציית סוכן עם ארבע לשוניות: צ'אט שמראה את צעדי החשיבה, כלים שאפשר להדליק ולכבות,
+      היסטוריה שנשמרת לקובץ, והגדרות שמשנות את התנהגות הסוכן.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>לבנות ממשק כמחלקה שיורשת מ־<code>tk.Tk</code>, עם שיטה נפרדת לכל חלק.</li>
+      <li>להשתמש בלשוניות (<code>ttk.Notebook</code>), ברשימה (<code>Listbox</code>), בתיבות סימון (<code>Checkbutton</code>) ובכפתורי בחירה (<code>Radiobutton</code>).</li>
+      <li>לחבר וידג'טים למשתנים של tkinter: <code>StringVar</code> ו־<code>BooleanVar</code>.</li>
+      <li>לחבר הכול לסוכן מדומה עם כלים, זיכרון והגדרות, ולשמור היסטוריה ל־JSON.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p>התוכנית בנויה משלוש שכבות, כל אחת מחלקה או קבוצת פונקציות:</p>
+  <div class="table-wrap"><table>
+    <tr><th>שכבה</th><th>בקוד</th><th>מה היא יודעת</th><th>מאיזה שיעור</th></tr>
+    <tr><td>כלים</td><td><code>tool_calculator</code>, <code>tool_weather</code>, <code>tool_clock</code>, <code>tool_notes</code> ו־<code>TOOLS</code></td><td>לבצע פעולה אחת ולהחזיר תוצאה</td><td>6</td></tr>
+    <tr><td>סוכן</td><td><code>class Agent</code></td><td>לבחור כלי, להפעיל, לנסח תשובה ולזכור</td><td>3, 4, 5, 8</td></tr>
+    <tr><td>ממשק</td><td><code>class AgentApp(tk.Tk)</code></td><td>להציג ולהעביר הודעות. הוא לא מחליט כלום</td><td>9–11</td></tr>
+  </table></div>
+  <p><b>משתני tkinter:</b> <code>tk.BooleanVar()</code> ו־<code>tk.StringVar()</code> הם "קופסאות" שווידג'ט מחובר אליהן. כשמסמנים תיבת סימון,
+    הערך בקופסה משתנה לבד, וקוראים אותו עם <code>.get()</code>.</p>
+  <p><b><code>ttk</code></b> הוא אוסף וידג'טים של tkinter במראה מודרני יותר. ממנו נשתמש ב־<code>Notebook</code> (לשוניות) וב־<code>Frame</code>.</p>
+
+  <h2>🖥️ איך זה נראה</h2>
+  <div class="tkwin" style="max-width:520px">
+    <div class="tk-title"><span class="feather"></span><span class="name">עוזרון - ממשק סוכן</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="padding:8px">
+      <div class="tk-tabs">
+        <button type="button" class="on" data-pane="chat">צ'אט</button>
+        <button type="button" data-pane="tools">כלים</button>
+        <button type="button" data-pane="history">היסטוריה</button>
+        <button type="button" data-pane="settings">הגדרות</button>
+      </div>
+      <div class="tk-pane on" data-pane="chat">
+        <div class="tk-text" id="a-chat"></div>
+        <div class="tk-row"><button type="button" class="tk-button" id="a-send">שלח</button><input class="tk-entry" id="a-entry" aria-label="הודעה" placeholder="נסו: 12 * 3"></div>
+      </div>
+      <div class="tk-pane" data-pane="tools" id="a-tools" style="padding:6px 4px"></div>
+      <div class="tk-pane" data-pane="history">
+        <div class="tk-list" id="a-hist"></div>
+        <div class="tk-row"><button type="button" class="tk-button" id="a-save">שמור ל-JSON</button><button type="button" class="tk-button" id="a-clear">נקה היסטוריה</button></div>
+      </div>
+      <div class="tk-pane" data-pane="settings" style="padding:4px">
+        <div class="tk-row"><span>שם הסוכן:</span><input class="tk-entry" id="a-name" value="עוזרון" style="max-width:180px"></div>
+        <div style="margin:8px 0 2px">סגנון תשובה:</div>
+        <label class="tk-check"><input type="radio" name="a-style" value="קצר" checked> קצר</label>
+        <label class="tk-check"><input type="radio" name="a-style" value="מפורט"> מפורט</label>
+        <label class="tk-check"><input type="checkbox" id="a-steps" checked> הצג צעדי חשיבה בצ'אט</label>
+        <button type="button" class="tk-button" id="a-apply" style="margin-top:6px">החל הגדרות</button>
+      </div>
+    </div>
+    <div class="tk-status" id="a-status">מוכן</div>
+  </div>
+  <p class="mock-caption">הדמיה חיה: עברו בין הלשוניות, כבו כלי, שנו הגדרות ונסו שוב</p>
+
+  <h2>💻 הקוד המלא</h2>
+  <p>שמרו כ־<code>agent_app.py</code> והריצו. כדאי לקרוא לפי הסדר: כלים ← סוכן ← ממשק.</p>
+  <div class="code" data-title="agent_app.py · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+from tkinter import ttk
+import json
+from datetime import datetime
+
+# ================== כלים ==================
+def tool_calculator(question):
+    numbers = []
+    op = None
+    for word in question.replace("?", " ").split():
+        if word.isdigit():
+            numbers.append(int(word))
+        elif word in ("+", "-", "*", "/"):
+            op = word
+    if len(numbers) < 2 or op is None:
+        return "כתבו תרגיל עם רווחים, למשל: 12 * 3"
+    a, b = numbers[0], numbers[1]
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    if op == "*":
+        return a * b
+    if b == 0:
+        return "אי אפשר לחלק באפס"
+    return round(a / b, 2)
+
+WEATHER = {"תל אביב": "28 מעלות ושמש", "ירושלים": "21 מעלות ורוח", "חיפה": "25 מעלות ולח"}
+
+def tool_weather(question):
+    for city in WEATHER:
+        if city in question:
+            return f"{city}: {WEATHER[city]} (נתון מדומה)"
+    return "באיזו עיר? אני מכיר את: " + ", ".join(WEATHER)
+
+def tool_clock(question):
+    return "השעה עכשיו " + datetime.now().strftime("%H:%M")
+
+notes = []
+
+def tool_notes(question):
+    if question.startswith("רשום"):
+        note = question.replace("רשום", "", 1).strip(" :")
+        notes.append(note)
+        return f"רשמתי: {note}"
+    if not notes:
+        return "אין הערות עדיין. כתבו: רשום: ..."
+    return "ההערות שלך: " + "; ".join(notes)
+
+TOOLS = {
+    "פנקס":      {"func": tool_notes,      "keywords": ["רשום", "הערות"],         "desc": "רשום: ... / הערות"},
+    "מחשבון":    {"func": tool_calculator, "keywords": ["+", "-", "*", "/"],      "desc": "תרגילים, למשל 12 * 3"},
+    "מזג אוויר": {"func": tool_weather,    "keywords": ["מזג", "גשם", "מעלות"],   "desc": "מזג אוויר מדומה בערים"},
+    "שעון":      {"func": tool_clock,      "keywords": ["שעה", "שעון"],           "desc": "השעה לפי המחשב"},
+}
+
+# ================== סוכן ==================
+class Agent:
+    def __init__(self):
+        self.name = "עוזרון"
+        self.style = "קצר"
+        self.enabled = {}
+        for name in TOOLS:
+            self.enabled[name] = True
+        self.history = []
+
+    def choose_tool(self, question):
+        for name, tool in TOOLS.items():
+            if not self.enabled[name]:
+                continue
+            for keyword in tool["keywords"]:
+                if keyword in question:
+                    return name
+        return None
+
+    def small_talk(self, question):
+        if "שלום" in question or "היי" in question:
+            return f"שלום! אני {self.name}."
+        if "שם" in question:
+            return f"קוראים לי {self.name}."
+        if "תודה" in question:
+            return "בשמחה!"
+        return "לא בטוח שהבנתי. בלשונית 'כלים' רואים מה אני יודע."
+
+    def remember(self, role, content, tool=None):
+        self.history.append({
+            "time": datetime.now().strftime("%H:%M"),
+            "role": role,
+            "content": content,
+            "tool": tool,
+        })
+
+    def run(self, question):
+        """חשוב, פעל, צפה. מחזירה (צעדים, תשובה, שם הכלי)."""
+        self.remember("user", question)
+        steps = []
+        tool = self.choose_tool(question)                    # חשוב
+        if tool is None:
+            steps.append("[חשיבה] אין כלי מתאים, אענה בעצמי")
+            reply = self.small_talk(question)
+        else:
+            steps.append(f"[חשיבה] צריך את הכלי '{tool}'")
+            result = TOOLS[tool]["func"](question)           # פעל
+            steps.append(f"[תצפית] {result}")                # צפה
+            reply = str(result)
+            if self.style == "מפורט":
+                reply = f"השתמשתי בכלי '{tool}'. התוצאה: {result}"
+        self.remember("assistant", reply, tool)
+        return steps, reply, tool
+
+# ================== ממשק ==================
+class AgentApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.agent = Agent()
+        self.title(f"{self.agent.name} - ממשק סוכן")
+        self.geometry("540x480")
+        self.minsize(420, 360)
+
+        self.status = tk.Label(self, text="מוכן", anchor="e", relief="sunken")
+        self.status.pack(side="bottom", fill="x")
+
+        tabs = ttk.Notebook(self)
+        tabs.pack(fill="both", expand=True, padx=6, pady=6)
+        self.chat_tab = ttk.Frame(tabs, padding=6)
+        self.tools_tab = ttk.Frame(tabs, padding=10)
+        self.history_tab = ttk.Frame(tabs, padding=6)
+        self.settings_tab = ttk.Frame(tabs, padding=10)
+        tabs.add(self.chat_tab, text="צ'אט")
+        tabs.add(self.tools_tab, text="כלים")
+        tabs.add(self.history_tab, text="היסטוריה")
+        tabs.add(self.settings_tab, text="הגדרות")
+
+        self.build_chat()
+        self.build_tools()
+        self.build_history()
+        self.build_settings()
+        self.say("agent", f"שלום! אני {self.agent.name}. נסו: 12 * 3, מזג אוויר בחיפה, מה השעה, רשום: לקנות חלב")
+
+    # ----- לשונית צ'אט -----
+    def build_chat(self):
+        bottom = tk.Frame(self.chat_tab)
+        bottom.pack(side="bottom", fill="x", pady=(6, 0))
+        tk.Button(bottom, text="שלח", command=self.send).pack(side="left")
+        self.entry = tk.Entry(bottom, font=("Arial", 12), justify="right")
+        self.entry.pack(side="left", fill="x", expand=True, padx=(6, 0))
+        self.entry.bind("<Return>", self.send)
+        self.entry.focus()
+
+        scroll = tk.Scrollbar(self.chat_tab)
+        scroll.pack(side="left", fill="y")
+        self.chat = tk.Text(self.chat_tab, wrap="word", font=("Arial", 12),
+                            state="disabled", yscrollcommand=scroll.set)
+        self.chat.pack(side="right", fill="both", expand=True)
+        scroll.config(command=self.chat.yview)
+        self.chat.tag_config("user", foreground="#1d4ed8", justify="right")
+        self.chat.tag_config("agent", foreground="#047857", justify="right")
+        self.chat.tag_config("think", foreground="#92400e", font=("Arial", 10), justify="right")
+
+    def say(self, kind, text):
+        if kind == "user":
+            line = f"אתה: {text}"
+        elif kind == "agent":
+            line = f"{self.agent.name}: {text}"
+        else:
+            line = f"    {text}"
+        self.chat.config(state="normal")
+        self.chat.insert(tk.END, line + "\n", kind)
+        self.chat.config(state="disabled")
+        self.chat.see(tk.END)
+
+    def send(self, event=None):
+        text = self.entry.get().strip()
+        if not text:
+            return
+        self.entry.delete(0, tk.END)
+        self.say("user", text)
+        steps, reply, tool = self.agent.run(text)
+        if self.show_steps.get():
+            for step in steps:
+                self.say("think", step)
+        self.say("agent", reply)
+        self.refresh_history()
+        if tool is None:
+            tool = "ללא"
+        self.status.config(text=f"הודעות: {len(self.agent.history)} | כלי אחרון: {tool}")
+
+    # ----- לשונית כלים -----
+    def build_tools(self):
+        tk.Label(self.tools_tab, text="סמנו אילו כלים הסוכן רשאי להפעיל:",
+                 font=("Arial", 12, "bold")).pack(anchor="e", pady=(0, 8))
+        self.tool_vars = {}
+        for name, tool in TOOLS.items():
+            var = tk.BooleanVar(value=True)
+            self.tool_vars[name] = var
+            tk.Checkbutton(self.tools_tab, text=f"{name}: {tool['desc']}", variable=var,
+                           font=("Arial", 11), command=self.update_tools).pack(anchor="e")
+
+    def update_tools(self):
+        on = []
+        for name, var in self.tool_vars.items():
+            self.agent.enabled[name] = var.get()
+            if var.get():
+                on.append(name)
+        self.status.config(text="כלים פעילים: " + (", ".join(on) or "אין"))
+
+    # ----- לשונית היסטוריה -----
+    def build_history(self):
+        buttons = tk.Frame(self.history_tab)
+        buttons.pack(side="bottom", fill="x", pady=(6, 0))
+        tk.Button(buttons, text="שמור ל-JSON", command=self.save_history).pack(side="right")
+        tk.Button(buttons, text="נקה היסטוריה", command=self.clear_history).pack(side="right", padx=6)
+        self.history_list = tk.Listbox(self.history_tab, font=("Arial", 11), justify="right")
+        self.history_list.pack(fill="both", expand=True)
+
+    def refresh_history(self):
+        self.history_list.delete(0, tk.END)
+        for item in self.agent.history:
+            who = "אתה" if item["role"] == "user" else self.agent.name
+            tool = f" [{item['tool']}]" if item["tool"] else ""
+            self.history_list.insert(tk.END, f"{item['time']} {who}{tool}: {item['content']}")
+
+    def save_history(self):
+        with open("agent_history.json", "w", encoding="utf-8") as f:
+            json.dump(self.agent.history, f, ensure_ascii=False, indent=2)
+        self.status.config(text=f"נשמרו {len(self.agent.history)} הודעות ל-agent_history.json")
+
+    def clear_history(self):
+        self.agent.history = []
+        self.refresh_history()
+        self.status.config(text="ההיסטוריה נוקתה")
+
+    # ----- לשונית הגדרות -----
+    def build_settings(self):
+        tk.Label(self.settings_tab, text="שם הסוכן:", font=("Arial", 11)).pack(anchor="e")
+        self.name_var = tk.StringVar(value=self.agent.name)
+        tk.Entry(self.settings_tab, textvariable=self.name_var, justify="right").pack(anchor="e", pady=(0, 10))
+
+        tk.Label(self.settings_tab, text="סגנון תשובה:", font=("Arial", 11)).pack(anchor="e")
+        self.style_var = tk.StringVar(value=self.agent.style)
+        for style in ["קצר", "מפורט"]:
+            tk.Radiobutton(self.settings_tab, text=style, value=style,
+                           variable=self.style_var).pack(anchor="e")
+
+        self.show_steps = tk.BooleanVar(value=True)
+        tk.Checkbutton(self.settings_tab, text="הצג צעדי חשיבה בצ'אט",
+                       variable=self.show_steps).pack(anchor="e", pady=10)
+        tk.Button(self.settings_tab, text="החל הגדרות", command=self.apply_settings).pack(anchor="e")
+
+    def apply_settings(self):
+        name = self.name_var.get().strip()
+        if name:
+            self.agent.name = name
+            self.title(f"{name} - ממשק סוכן")
+        self.agent.style = self.style_var.get()
+        self.status.config(text=f"ההגדרות נשמרו: {self.agent.name}, סגנון {self.agent.style}")
+
+
+if __name__ == "__main__":
+    app = AgentApp()
+    app.mainloop()
+</script>
+  </div>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: כלי חדש, המרת מטבע <span class="level easy">קל</span></h3>
+    <p>הוסיפו כלי שממיר דולרים לשקלים לפי שער קבוע של 3.7. הוא מופעל כשמופיעה המילה "דולר", למשל: <code>כמה זה 20 דולר</code>.
+      שימו לב: מספיק להוסיף פונקציה ושורה אחת ב־<code>TOOLS</code>. הכלי יופיע לבד גם בלשונית הכלים!</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="תוספת לקוד (לפני TOOLS)">
+<script type="text/plain">
+def tool_currency(question):
+    for word in question.split():
+        if word.isdigit():
+            shekels = round(int(word) * 3.7, 2)
+            return f"{word} דולר הם בערך {shekels} ש\"ח (שער מדומה)"
+    return "כמה דולר להמיר?"
+</script>
+      </div>
+      <p>ובתוך <code>TOOLS</code>, שורה חדשה. היא צריכה להופיע <b>לפני</b> "מחשבון": בסדר שבו הכלים כתובים, הראשון שמתאים הוא שנבחר.</p>
+      <div class="code" data-title="שורה חדשה ב־TOOLS">
+<script type="text/plain">
+    "מטבע":      {"func": tool_currency,   "keywords": ["דולר"],                  "desc": "דולר לשקל: כמה זה 20 דולר"},
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: טעינת היסטוריה בפתיחה <span class="level mid">בינוני</span></h3>
+    <p>כשהאפליקציה עולה, אם קיים <code>agent_history.json</code>, טענו אותו לתוך <code>self.agent.history</code> והציגו אותו בלשונית ההיסטוריה.</p>
+    <details class="solution"><summary></summary>
+      <p>בסוף <code>__init__</code> של <code>AgentApp</code> הוסיפו <code>self.load_history()</code>, ואת השיטה הזו (וגם <code>import os</code> למעלה):</p>
+      <div class="code" data-title="שיטה חדשה ב־AgentApp">
+<script type="text/plain">
+    def load_history(self):
+        if os.path.exists("agent_history.json"):
+            with open("agent_history.json", encoding="utf-8") as f:
+                self.agent.history = json.load(f)
+            self.refresh_history()
+            self.status.config(text=f"נטענו {len(self.agent.history)} הודעות מהפעם הקודמת")
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: הגדרה חדשה, הוראות מערכת <span class="level mid">בינוני</span></h3>
+    <p>הוסיפו בלשונית ההגדרות תיבת סימון "לענות בנימוס". כשהיא מסומנת, כל תשובה של הסוכן מסתיימת ב־" (בשמחה לעזור!)".
+      איפה נכון לממש את זה: בממשק או בסוכן? (רמז: הממשק לא מחליט כלום.)</p>
+    <details class="solution"><summary></summary>
+      <p>בסוכן: מוסיפים ב־<code>Agent.__init__</code> את <code>self.polite = False</code>, ובסוף <code>run</code>, לפני <code>remember</code>:</p>
+      <div class="code" data-title="שינוי ב־Agent.run">
+<script type="text/plain">
+        if self.polite:
+            reply = reply + " (בשמחה לעזור!)"
+</script>
+      </div>
+      <p>ובממשק, ב־<code>build_settings</code> וב־<code>apply_settings</code>:</p>
+      <div class="code" data-title="שינוי בממשק">
+<script type="text/plain">
+        # ב-build_settings:
+        self.polite_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(self.settings_tab, text="לענות בנימוס",
+                       variable=self.polite_var).pack(anchor="e")
+
+        # ב-apply_settings:
+        self.agent.polite = self.polite_var.get()
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: פרויקט אישי <span class="level hard">אתגר</span></h3>
+    <p>הפכו את האפליקציה לסוכן <b>שלכם</b>: נושא אחר (סוכן מתכונים, מאמן כושר, עוזר לימודים), 3 כלים חדשים לפחות, ולשונית חמישית לבחירתכם.
+      למשל "סטטיסטיקה": כמה פעמים הופעל כל כלי, עם מילון מונים משיעור 5.</p>
+    <details class="solution"><summary></summary>
+      <p>אין פתרון אחד. הנה התחלה ללשונית סטטיסטיקה:</p>
+      <div class="code" data-title="רעיון ללשונית סטטיסטיקה">
+<script type="text/plain">
+    def build_stats(self):
+        self.stats_label = tk.Label(self.stats_tab, text="", font=("Arial", 12), justify="right")
+        self.stats_label.pack(anchor="e")
+
+    def refresh_stats(self):
+        counts = {}
+        for item in self.agent.history:
+            if item["tool"]:
+                counts[item["tool"]] = counts.get(item["tool"], 0) + 1
+        lines = []
+        for tool, n in counts.items():
+            lines.append(f"{tool}: {n}")
+        self.stats_label.config(text="\n".join(lines) or "עוד לא הופעלו כלים")
+</script>
+      </div>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 2–3 מפגשים. במפגש הראשון מריצים ומשחקים, ואחר כך עוברים על הקוד שכבה אחרי שכבה. במפגש השני תרגילים 1–3. במפגש השלישי הפרויקט האישי.</li>
+      <li><b>לא לבנות מאפס:</b> הקוד ארוך (כ־220 שורות). המטרה היא קריאה, הבנה ושינוי, לא הקלדה. תנו לתלמיד להעתיק, להריץ, ואז לשבור ולתקן.</li>
+      <li><b>שאלות הבנה טובות:</b> איפה נשמרת ההיסטוריה, בסוכן או בממשק? למה <code>send</code> לא יודעת איזה כלי ייבחר? מה יקרה אם נכבה את כל הכלים?</li>
+      <li><b>סדר הכלים:</b> "פנקס" הוא הראשון ב־<code>TOOLS</code>, כדי שהודעה כמו "רשום: לקנות 2 - 3 תפוחים" לא תגיע למחשבון בגלל הסימן "-". זה מוביל לדיון טוב על מגבלות של בחירה לפי מילות מפתח, ולמה סוכנים אמיתיים משתמשים במודל שפה.</li>
+      <li><b>חיבור לעולם ה־AI:</b> אם התלמיד ממשיך, השלב הבא הוא להחליף את <code>Agent.run</code> בקריאה למודל שפה אמיתי דרך API. הממשק, הכלים וההיסטוריה נשארים כמעט ללא שינוי. זה בדיוק היתרון של ההפרדה לשכבות.</li>
+      <li><b>הצגה:</b> סיימו את הקורס בכך שהתלמיד מציג את הסוכן שלו: מה הוא יודע, איך הוא בוחר כלי, ומה היה הכי קשה לבנות.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+<script>
+  (function () {
+    var WEATHER = { "תל אביב": "28 מעלות ושמש", "ירושלים": "21 מעלות ורוח", "חיפה": "25 מעלות ולח" };
+    var notes = [];
+    function has(q, w) { return q.indexOf(w) >= 0; }
+    function calc(q) {
+      var nums = [], op = null;
+      q.replace(/\?/g, " ").split(/\s+/).forEach(function (w) {
+        if (/^\d+$/.test(w)) nums.push(parseInt(w, 10));
+        else if (["+", "-", "*", "/"].indexOf(w) >= 0) op = w;
+      });
+      if (nums.length < 2 || !op) return "כתבו תרגיל עם רווחים, למשל: 12 * 3";
+      var a = nums[0], b = nums[1];
+      if (op === "+") return a + b;
+      if (op === "-") return a - b;
+      if (op === "*") return a * b;
+      if (b === 0) return "אי אפשר לחלק באפס";
+      return Math.round(a / b * 100) / 100;
+    }
+    function weather(q) {
+      for (var c in WEATHER) if (has(q, c)) return c + ": " + WEATHER[c] + " (נתון מדומה)";
+      return "באיזו עיר? אני מכיר את: " + Object.keys(WEATHER).join(", ");
+    }
+    function clock() {
+      var d = new Date();
+      return "השעה עכשיו " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+    function notesTool(q) {
+      if (q.indexOf("רשום") === 0) {
+        var n = q.replace("רשום", "").replace(/^[\s:]+|[\s:]+$/g, "");
+        notes.push(n);
+        return "רשמתי: " + n;
+      }
+      if (!notes.length) return "אין הערות עדיין. כתבו: רשום: ...";
+      return "ההערות שלך: " + notes.join("; ");
+    }
+    var TOOLS = [
+      { name: "פנקס", func: notesTool, kw: ["רשום", "הערות"], desc: "רשום: ... / הערות" },
+      { name: "מחשבון", func: calc, kw: ["+", "-", "*", "/"], desc: "תרגילים, למשל 12 * 3" },
+      { name: "מזג אוויר", func: weather, kw: ["מזג", "גשם", "מעלות"], desc: "מזג אוויר מדומה בערים" },
+      { name: "שעון", func: clock, kw: ["שעה", "שעון"], desc: "השעה לפי המחשב" }
+    ];
+    var agent = { name: "עוזרון", style: "קצר", enabled: {}, history: [] };
+    TOOLS.forEach(function (t) { agent.enabled[t.name] = true; });
+
+    function now() { var d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+    function remember(role, content, tool) { agent.history.push({ time: now(), role: role, content: content, tool: tool || null }); }
+    function choose(q) {
+      for (var i = 0; i < TOOLS.length; i++) {
+        var t = TOOLS[i];
+        if (!agent.enabled[t.name]) continue;
+        for (var j = 0; j < t.kw.length; j++) if (has(q, t.kw[j])) return t;
+      }
+      return null;
+    }
+    function smallTalk(q) {
+      if (has(q, "שלום") || has(q, "היי")) return "שלום! אני " + agent.name + ".";
+      if (has(q, "שם")) return "קוראים לי " + agent.name + ".";
+      if (has(q, "תודה")) return "בשמחה!";
+      return "לא בטוח שהבנתי. בלשונית 'כלים' רואים מה אני יודע.";
+    }
+    function run(q) {
+      remember("user", q);
+      var steps = [], reply, t = choose(q);
+      if (!t) { steps.push("[חשיבה] אין כלי מתאים, אענה בעצמי"); reply = smallTalk(q); }
+      else {
+        steps.push("[חשיבה] צריך את הכלי '" + t.name + "'");
+        var r = t.func(q);
+        steps.push("[תצפית] " + r);
+        reply = String(r);
+        if (agent.style === "מפורט") reply = "השתמשתי בכלי '" + t.name + "'. התוצאה: " + r;
+      }
+      remember("assistant", reply, t && t.name);
+      return { steps: steps, reply: reply, tool: t ? t.name : "ללא" };
+    }
+
+    var chat = document.getElementById("a-chat"), entry = document.getElementById("a-entry"),
+        status = document.getElementById("a-status"), hist = document.getElementById("a-hist"),
+        showSteps = document.getElementById("a-steps");
+    function say(kind, text) {
+      var d = document.createElement("div");
+      d.className = kind === "user" ? "u" : kind === "agent" ? "a" : "t";
+      // <bdi> שומר על סדר נכון של תרגילים כמו "12 * 3" בתוך שורה בעברית
+      var b = document.createElement("bdi");
+      b.textContent = text;
+      if (kind !== "think") d.appendChild(document.createTextNode(kind === "user" ? "אתה: " : agent.name + ": "));
+      d.appendChild(b);
+      if (kind === "think") { d.style.fontSize = "12px"; d.style.paddingRight = "14px"; }
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function refreshHistory() {
+      hist.innerHTML = "";
+      agent.history.forEach(function (it) {
+        var d = document.createElement("div");
+        var who = it.role === "user" ? "אתה" : agent.name;
+        d.textContent = it.time + " " + who + (it.tool ? " [" + it.tool + "]" : "") + ": " + it.content;
+        d.addEventListener("click", function () {
+          hist.querySelectorAll(".sel").forEach(function (x) { x.classList.remove("sel"); });
+          d.classList.add("sel");
+        });
+        hist.appendChild(d);
+      });
+    }
+    function send() {
+      var text = entry.value.trim();
+      if (!text) return;
+      entry.value = "";
+      say("user", text);
+      var res = run(text);
+      if (showSteps.checked) res.steps.forEach(function (s) { say("think", s); });
+      say("agent", res.reply);
+      refreshHistory();
+      status.textContent = "הודעות: " + agent.history.length + " | כלי אחרון: " + res.tool;
+    }
+    document.getElementById("a-send").addEventListener("click", send);
+    entry.addEventListener("keydown", function (ev) { if (ev.key === "Enter") send(); });
+
+    var toolsPane = document.getElementById("a-tools");
+    var head = document.createElement("div");
+    head.style.fontWeight = "700";
+    head.style.marginBottom = "6px";
+    head.textContent = "סמנו אילו כלים הסוכן רשאי להפעיל:";
+    toolsPane.appendChild(head);
+    TOOLS.forEach(function (t) {
+      var l = document.createElement("label");
+      l.className = "tk-check";
+      var c = document.createElement("input");
+      c.type = "checkbox";
+      c.checked = true;
+      c.addEventListener("change", function () {
+        agent.enabled[t.name] = c.checked;
+        var on = TOOLS.filter(function (x) { return agent.enabled[x.name]; }).map(function (x) { return x.name; });
+        status.textContent = "כלים פעילים: " + (on.join(", ") || "אין");
+      });
+      l.appendChild(c);
+      l.appendChild(document.createTextNode(t.name + ": " + t.desc));
+      toolsPane.appendChild(l);
+    });
+
+    document.getElementById("a-save").addEventListener("click", function () {
+      status.textContent = "נשמרו " + agent.history.length + " הודעות ל-agent_history.json (בהדמיה לא נוצר קובץ)";
+    });
+    document.getElementById("a-clear").addEventListener("click", function () {
+      agent.history = [];
+      refreshHistory();
+      status.textContent = "ההיסטוריה נוקתה";
+    });
+    document.getElementById("a-apply").addEventListener("click", function () {
+      var n = document.getElementById("a-name").value.trim();
+      if (n) {
+        agent.name = n;
+        document.querySelector(".tkwin .tk-title .name").textContent = n + " - ממשק סוכן";
+      }
+      agent.style = document.querySelector("input[name=a-style]:checked").value;
+      status.textContent = "ההגדרות נשמרו: " + agent.name + ", סגנון " + agent.style;
+    });
+
+    say("agent", "שלום! אני " + agent.name + ". נסו: 12 * 3, מזג אוויר בחיפה, מה השעה, רשום: לקנות חלב");
+  })();
+</script>
+</body>
+</html>

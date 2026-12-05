@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיעור 11 · tkinter: חלון צ'אט עם סוכן | פייתון לסוכני AI</title>
+<link rel="stylesheet" href="py.css?v=1">
+</head>
+<body data-lesson="11">
+<main>
+  <div class="lesson-head">
+    <span class="kicker">שיעור 11 מתוך 12 · שלב ג׳</span>
+    <h1>tkinter: חלון צ'אט עם סוכן</h1>
+    <p class="lead">היום בונים את מה שכולם מכירים: חלון צ'אט. שיחה שגוללת למטה, צבע שונה לכל דובר, Enter לשליחה, וזיכרון של כל השיחה.</p>
+  </div>
+
+  <section class="card goals">
+    <h2>🎯 מטרות השיעור</h2>
+    <ul>
+      <li>להשתמש בווידג'ט <code>Text</code> להצגת טקסט ארוך, ולחבר אליו <code>Scrollbar</code>.</li>
+      <li>להוסיף טקסט עם <code>insert</code>, לצבוע אותו עם תגיות (<code>tag_config</code>) ולגלול לסוף עם <code>see</code>.</li>
+      <li>לנעול את אזור השיחה לעריכה עם <code>state="disabled"</code>.</li>
+      <li>לשמור את השיחה ברשימת מילונים (כמו בשיעור 5) ולהשתמש בה בתשובות.</li>
+    </ul>
+  </section>
+
+  <h2>📖 הסבר</h2>
+  <p><code>Text</code> הוא שדה טקסט גדול בכמה שורות. נשתמש בו כ"מסך השיחה". כדי שהמשתמש לא יוכל לכתוב בו ישירות, הוא נעול (<code>disabled</code>).
+    כשרוצים להוסיף הודעה: פותחים (<code>normal</code>), מוסיפים, ונועלים שוב.</p>
+  <p><b>תגיות</b> (tags) הן שמות לחלקים בטקסט. <code>chat.tag_config("user", foreground="blue")</code> קובע שכל טקסט עם התגית <code>"user"</code> יהיה כחול.
+    את התגית נותנים בזמן ההוספה: <code>chat.insert(tk.END, text, "user")</code>.</p>
+  <p>המבנה של התוכנית מפריד בין שלושה חלקים, כמו באפליקציות AI אמיתיות:</p>
+  <ol>
+    <li><b>המוח</b>: הפונקציה <code>answer</code>, שמחליטה מה לענות.</li>
+    <li><b>הזיכרון</b>: הרשימה <code>history</code>.</li>
+    <li><b>הממשק</b>: החלון, ש"רק" מציג ושולח.</li>
+  </ol>
+
+  <h2>💻 קוד לדוגמה</h2>
+
+  <h3>חלון הצ'אט המלא</h3>
+  <p>קוד ארוך יחסית, אבל כולו בנוי ממה שכבר למדנו. כדאי לקרוא אותו לפי ההערות, חלק אחרי חלק.</p>
+  <div class="code" data-title="chat_agent.py · להרצה במחשב">
+<script type="text/plain">
+import tkinter as tk
+
+AGENT = "עוזרון"
+history = []   # זיכרון השיחה: רשימה של מילונים role/content
+
+# ---------- המוח ----------
+def answer(question):
+    user_count = 0
+    for m in history:
+        if m["role"] == "user":
+            user_count = user_count + 1
+
+    if "שלום" in question or "היי" in question:
+        return f"שלום! אני {AGENT}. במה אפשר לעזור?"
+    elif "שם" in question:
+        return f"קוראים לי {AGENT}, ואני סוכן מדומה."
+    elif "כמה הודעות" in question:
+        return f"עד עכשיו שלחת {user_count} הודעות."
+    elif "תודה" in question:
+        return "בשמחה!"
+    elif "עזרה" in question:
+        return "אפשר לכתוב: שלום, שם, כמה הודעות, תודה."
+    return "מעניין! ספרו לי עוד, או כתבו 'עזרה'."
+
+# ---------- הממשק ----------
+def add_line(who, text, tag):
+    chat.config(state="normal")
+    chat.insert(tk.END, f"{who}: {text}\n", tag)
+    chat.config(state="disabled")
+    chat.see(tk.END)          # גלילה לסוף
+
+def send(event=None):
+    text = entry.get().strip()
+    if not text:
+        return
+    entry.delete(0, tk.END)
+
+    history.append({"role": "user", "content": text})
+    add_line("אתה", text, "user")
+
+    reply = answer(text)
+    history.append({"role": "assistant", "content": reply})
+    add_line(AGENT, reply, "agent")
+
+    status.config(text=f"הודעות בזיכרון: {len(history)}")
+
+root = tk.Tk()
+root.title(f"צ'אט עם {AGENT}")
+root.geometry("420x420")
+
+# שורת מצב בתחתית
+status = tk.Label(root, text="הודעות בזיכרון: 0", anchor="e", relief="sunken")
+status.pack(side="bottom", fill="x")
+
+# שורת הקלט
+bottom = tk.Frame(root)
+bottom.pack(side="bottom", fill="x", padx=8, pady=8)
+tk.Button(bottom, text="שלח", command=send).pack(side="left")
+entry = tk.Entry(bottom, font=("Arial", 12), justify="right")
+entry.pack(side="left", fill="x", expand=True, padx=(6, 0))
+entry.bind("<Return>", send)
+entry.focus()
+
+# אזור השיחה עם פס גלילה
+frame = tk.Frame(root)
+frame.pack(fill="both", expand=True, padx=8, pady=(8, 0))
+scroll = tk.Scrollbar(frame)
+scroll.pack(side="left", fill="y")
+chat = tk.Text(frame, wrap="word", font=("Arial", 12), state="disabled",
+               yscrollcommand=scroll.set)
+chat.pack(side="right", fill="both", expand=True)
+scroll.config(command=chat.yview)
+
+chat.tag_config("user", foreground="#1d4ed8", justify="right")
+chat.tag_config("agent", foreground="#047857", justify="right")
+
+add_line(AGENT, "היי! כתבו לי משהו. 'עזרה' תציג מה אני יודע.", "agent")
+root.mainloop()
+</script>
+  </div>
+
+  <div class="tkwin" style="max-width:420px">
+    <div class="tk-title"><span class="feather"></span><span class="name">צ'אט עם עוזרון</span><span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="tk-body" style="padding:8px">
+      <div class="tk-text" id="chat"></div>
+      <div class="tk-row"><button type="button" class="tk-button" id="send">שלח</button><input class="tk-entry" id="entry" aria-label="הודעה" placeholder="כתבו הודעה ולחצו Enter"></div>
+    </div>
+    <div class="tk-status" id="status">הודעות בזיכרון: 0</div>
+  </div>
+  <p class="mock-caption">הדמיה חיה: הסוכן בהדמיה עונה לפי אותם כללים כמו הקוד</p>
+
+  <h2>✏️ תרגילים</h2>
+
+  <div class="exercise">
+    <h3>תרגיל 1: כפתור "נקה שיחה" <span class="level easy">קל</span></h3>
+    <p>הוסיפו כפתור שמנקה את אזור השיחה ומרוקן את <code>history</code>.
+      רמז: <code>chat.delete("1.0", tk.END)</code> מוחק את כל הטקסט ("1.0" פירושו שורה 1, תו 0). אל תשכחו לפתוח ולנעול את <code>chat</code>.</p>
+    <details class="solution"><summary></summary>
+      <p>פונקציה חדשה, וכפתור בשורת הקלט (לפני <code>root.mainloop()</code>):</p>
+      <div class="code" data-title="תוספת לקוד">
+<script type="text/plain">
+def clear_chat():
+    history.clear()
+    chat.config(state="normal")
+    chat.delete("1.0", tk.END)
+    chat.config(state="disabled")
+    status.config(text="הודעות בזיכרון: 0")
+
+tk.Button(bottom, text="נקה", command=clear_chat).pack(side="left", padx=(6, 0))
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 2: "עוזרון מקליד..." <span class="level mid">בינוני</span></h3>
+    <p>סוכן אמיתי לא עונה מיד. שנו את <code>send</code> כך ששורת המצב תציג "עוזרון מקליד...", והתשובה תופיע רק אחרי 800 אלפיות שנייה.
+      רמז: העבירו את החלק של התשובה לפונקציה נפרדת, והפעילו אותה עם <code>root.after</code>.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="החלפה לפונקציה send">
+<script type="text/plain">
+def send(event=None):
+    text = entry.get().strip()
+    if not text:
+        return
+    entry.delete(0, tk.END)
+    history.append({"role": "user", "content": text})
+    add_line("אתה", text, "user")
+    status.config(text=f"{AGENT} מקליד...")
+    root.after(800, reply_to, text)
+
+def reply_to(text):
+    reply = answer(text)
+    history.append({"role": "assistant", "content": reply})
+    add_line(AGENT, reply, "agent")
+    status.config(text=f"הודעות בזיכרון: {len(history)}")
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 3: שמירת השיחה בסגירה <span class="level mid">בינוני</span></h3>
+    <p>כשהמשתמש סוגר את החלון, שמרו את <code>history</code> לקובץ <code>chat.json</code> (כמו בשיעור 7).
+      רמז: <code>root.protocol("WM_DELETE_WINDOW", on_close)</code> קובע איזו פונקציה תרוץ כשלוחצים על ✕. בסופה צריך לקרוא ל־<code>root.destroy()</code>.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="תוספת לקוד">
+<script type="text/plain">
+import json
+
+def on_close():
+    with open("chat.json", "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False, indent=2)
+    root.destroy()
+
+root.protocol("WM_DELETE_WINDOW", on_close)
+</script>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <h3>תרגיל 4: מוח חדש לצ'אט <span class="level hard">אתגר</span></h3>
+    <p>החליפו את <code>answer</code> בסוכן המדומה משיעור 8 (<code>MockLLM</code>, כלים ו־<code>Agent</code>).
+      הציגו בצ'אט גם את צעדי החשיבה, באפור ובגופן קטן. רמז: שנו את <code>run</code> כך שתחזיר רשימת צעדים ותשובה, במקום להדפיס.</p>
+    <details class="solution"><summary></summary>
+      <div class="code" data-title="המוח החדש (מחליף את answer)">
+<script type="text/plain">
+def calculator(question):
+    total = 0
+    for word in question.split():
+        if word.isdigit():
+            total = total + int(word)
+    return total
+
+def weather(question):
+    return "24 מעלות ושמש (מדומה)"
+
+class MockLLM:
+    def decide(self, question, observations):
+        if observations:
+            return "answer", f"לפי מה שמצאתי: {observations[-1]}"
+        if "+" in question:
+            return "tool", "calculator"
+        if "מזג" in question:
+            return "tool", "weather"
+        return "answer", "אני יודע לחשב (+) ולבדוק מזג אוויר."
+
+class Agent:
+    def __init__(self, llm, tools, max_steps=3):
+        self.llm = llm
+        self.tools = tools
+        self.max_steps = max_steps
+
+    def run(self, question):
+        steps = []
+        observations = []
+        for step in range(1, self.max_steps + 1):
+            kind, value = self.llm.decide(question, observations)
+            if kind == "answer":
+                return steps, value
+            steps.append(f"[חשיבה] מפעיל את {value}")
+            result = self.tools[value](question)
+            steps.append(f"[תצפית] {result}")
+            observations.append(result)
+        return steps, "נגמרו הצעדים."
+
+bot = Agent(MockLLM(), {"calculator": calculator, "weather": weather})
+</script>
+      </div>
+      <p>ובתוך <code>send</code>, במקום <code>reply = answer(text)</code>:</p>
+      <div class="code" data-title="שינוי ב־send">
+<script type="text/plain">
+    steps, reply = bot.run(text)
+    for s in steps:
+        add_line("  ", s, "think")
+</script>
+      </div>
+      <p>ובהגדרות התגיות: <code>chat.tag_config("think", foreground="gray", font=("Arial", 10), justify="right")</code></p>
+    </details>
+  </div>
+
+  <details class="teacher"><summary></summary>
+    <ul>
+      <li><b>משך מומלץ:</b> 75–90 דקות. כדאי לבנות את הקוד יחד בשלבים: קודם <code>Text</code> ו־<code>Entry</code> בלי פס גלילה, אחר כך התגיות, ובסוף הזיכרון.</li>
+      <li><b>סדר ה־pack:</b> שורת המצב ושורת הקלט נארזות <b>לפני</b> אזור השיחה, עם <code>side="bottom"</code>. כך, כשמקטינים את החלון, אזור השיחה מתכווץ והן לא נעלמות. נסו להפוך את הסדר ולראות מה קורה.</li>
+      <li><b>"1.0":</b> ב־<code>Text</code> מיקום כתוב כ"שורה.תו", והשורות מתחילות מ־1. זה מבלבל אחרי רשימות שמתחילות מ־0.</li>
+      <li><b>יישור לימין:</b> <code>justify="right"</code> ניתן לתגית, לא לווידג'ט <code>Text</code> עצמו.</li>
+      <li><b>חיבור לעולם ה־AI:</b> ההפרדה בין מוח, זיכרון וממשק היא בדיוק מה שמאפשר בתרגיל 4 להחליף את המוח בלי לגעת בממשק. באפליקציה אמיתית, המוח הוא קריאה למודל שפה, ו־<code>history</code> נשלח אליו בכל פעם.</li>
+    </ul>
+  </details>
+</main>
+<script src="py.js?v=1"></script>
+<script>
+  (function () {
+    var AGENT = "עוזרון", history = [];
+    var chat = document.getElementById("chat"), entry = document.getElementById("entry"), status = document.getElementById("status");
+    function has(q, w) { return q.indexOf(w) >= 0; }
+    function answer(q) {
+      var n = history.filter(function (m) { return m.role === "user"; }).length;
+      if (has(q, "שלום") || has(q, "היי")) return "שלום! אני " + AGENT + ". במה אפשר לעזור?";
+      if (has(q, "שם")) return "קוראים לי " + AGENT + ", ואני סוכן מדומה.";
+      if (has(q, "כמה הודעות")) return "עד עכשיו שלחת " + n + " הודעות.";
+      if (has(q, "תודה")) return "בשמחה!";
+      if (has(q, "עזרה")) return "אפשר לכתוב: שלום, שם, כמה הודעות, תודה.";
+      return "מעניין! ספרו לי עוד, או כתבו 'עזרה'.";
+    }
+    function addLine(who, text, cls) {
+      var d = document.createElement("div");
+      d.className = cls;
+      d.textContent = who + ": " + text;
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function send() {
+      var text = entry.value.trim();
+      if (!text) return;
+      entry.value = "";
+      history.push({ role: "user", content: text });
+      addLine("אתה", text, "u");
+      var reply = answer(text);
+      history.push({ role: "assistant", content: reply });
+      addLine(AGENT, reply, "a");
+      status.textContent = "הודעות בזיכרון: " + history.length;
+    }
+    document.getElementById("send").addEventListener("click", send);
+    entry.addEventListener("keydown", function (ev) { if (ev.key === "Enter") send(); });
+    addLine(AGENT, "היי! כתבו לי משהו. 'עזרה' תציג מה אני יודע.", "a");
+  })();
+</script>
+</body>
+</html>
